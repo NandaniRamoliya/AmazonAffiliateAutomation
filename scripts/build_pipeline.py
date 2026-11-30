@@ -1,4 +1,5 @@
 import html
+import io
 import json
 import os
 import re
@@ -81,93 +82,110 @@ def slugify(text: str) -> str:
     return re.sub(r"[^a-zA-Z0-9_-]+", "-", text).strip("-").lower() or "item"
 
 
+def fetch_product_image(asin: str) -> Image.Image | None:
+    """Fetch official product photo from Amazon CDN without scraping."""
+    if not asin:
+        return None
+    url = f"https://images-eu.ssl-images-amazon.com/images/P/{asin}.01._SCLZZZZZZZ_SX600_.jpg"
+    try:
+        resp = requests.get(url, timeout=10)
+        if resp.ok and len(resp.content) > 1000:
+            return Image.open(io.BytesIO(resp.content)).convert("RGBA")
+    except Exception:
+        pass
+    return None
+
+
 def generate_deal_card(item: dict, url: str, out_path: Path) -> None:
-    """Render a clean 1080x1080 social media graphic with mandatory #ad disclosure."""
+    """Render a clean, high-converting 1080x1080 card with real photo and 1 solid tagline."""
     width, height = 1080, 1080
-    img = Image.new("RGB", (width, height), "#0F172A")
+    img = Image.new("RGB", (width, height), "#0B0F19")
     draw = ImageDraw.Draw(img)
 
-    # Outer card container
+    # Outer container
     draw.rounded_rectangle(
-        [(56, 56), (width - 56, height - 56)],
-        radius=36,
-        fill="#1E293B",
-        outline="#334155",
+        [(40, 40), (width - 40, height - 40)],
+        radius=32,
+        fill="#0F172A",
+        outline="#1E293B",
         width=3,
     )
 
-    # Top accent bar
-    draw.rounded_rectangle(
-        [(56, 56), (width - 56, 76)],
-        radius=12,
-        fill="#F59E0B",
-    )
-
-    font_badge = load_font(28, bold=True)
-    font_cat = load_font(26, bold=False)
-    font_title = load_font(54, bold=True)
-    font_body = load_font(34, bold=False)
+    font_badge = load_font(24, bold=True)
+    font_cat = load_font(24, bold=False)
+    font_tagline = load_font(44, bold=True)
+    font_sub = load_font(26, bold=False)
     font_cta = load_font(32, bold=True)
     font_disc = load_font(22, bold=False)
 
-    # Category & Badge pills
-    category = (item.get("category") or "Featured Pick").upper()
-    badge = (item.get("badge") or "Recommended").upper()
+    # 1. Badge & Category
+    raw_badge = item.get("badge") or "TOP PICK"
+    clean_badge = re.sub(r"[^\w\s%★-]", "", raw_badge).strip() or "BESTSELLER"
+    category = (item.get("category") or "AMAZON FIND").upper()
 
-    draw.rounded_rectangle([(104, 128), (104 + 280, 184)], radius=24, fill="#F59E0B")
-    draw.text((128, 140), badge[:18], font=font_badge, fill="#0F172A")
-    draw.text((410, 142), category[:28], font=font_cat, fill="#94A3B8")
+    badge_w = 260
+    draw.rounded_rectangle([(80, 72), (80 + badge_w, 122)], radius=20, fill="#F59E0B")
+    draw.text((104, 84), clean_badge[:20], font=font_badge, fill="#0F172A")
+    draw.text((80 + badge_w + 24, 84), category[:30], font=font_cat, fill="#94A3B8")
 
-    # Title (wrapped)
-    title_lines = textwrap.wrap(item.get("title", "Amazon Find"), width=24)[:3]
-    y = 240
-    for line in title_lines:
-        draw.text((104, y), line, font=font_title, fill="#F8FAFC")
-        y += 72
+    # 2. 1 Solid Tagline
+    tagline = item.get("tagline") or item.get("title", "Amazon Find")
+    tagline_lines = textwrap.wrap(tagline, width=32)[:2]
+    y_tag = 144
+    for line in tagline_lines:
+        draw.text((80, y_tag), line, font=font_tagline, fill="#F8FAFC")
+        y_tag += 54
 
-    # Divider
-    y = max(y + 24, 490)
-    draw.line([(104, y), (width - 104, y)], fill="#334155", width=2)
-    y += 40
-
-    # Highlight / user commentary
-    highlight_lines = textwrap.wrap(item.get("highlight", ""), width=38)[:5]
-    for line in highlight_lines:
-        draw.text((104, y), line, font=font_body, fill="#CBD5E1")
-        y += 48
-
-    # CTA Button
-    cta_text = item.get("cta") or "Shop on Amazon"
-    draw.rounded_rectangle([(104, 800), (width - 104, 886)], radius=20, fill="#F59E0B")
-    draw.text((140, 825), f"{cta_text[:34]}  ->", font=font_cta, fill="#0F172A")
-
-    # Mandatory Amazon Associates Disclosure Footer
-    draw.text(
-        (104, 932),
-        f"#ad  |  {DISCLOSURE_TEXT}",
-        font=font_disc,
-        fill="#94A3B8",
+    # 3. Clean White Product Showcase Box
+    box_top = max(y_tag + 16, 230)
+    box_bottom = 815
+    draw.rounded_rectangle(
+        [(80, box_top), (width - 80, box_bottom)],
+        radius=24,
+        fill="#FFFFFF",
+        outline="#E2E8F0",
+        width=2,
     )
+
+    # Place real product photo inside showcase box
+    asin = (item.get("asin") or "").strip().upper()
+    prod_img = fetch_product_image(asin)
+    if prod_img:
+        max_w = (width - 160) - 60
+        max_h = (box_bottom - box_top) - 60
+        prod_img.thumbnail((max_w, max_h), Image.Resampling.LANCZOS)
+        img_x = 80 + ((width - 160) - prod_img.width) // 2
+        img_y = box_top + ((box_bottom - box_top) - prod_img.height) // 2
+        img.paste(prod_img, (img_x, img_y), prod_img)
+    else:
+        draw.text((width // 2 - 140, (box_top + box_bottom) // 2 - 20), "Photo on Amazon", font=font_sub, fill="#64748B")
+
+    # 4. CTA Button
+    cta_text = item.get("cta") or "Check Offer on Amazon"
+    cta_top = 845
+    cta_bottom = 925
+    draw.rounded_rectangle([(80, cta_top), (width - 80, cta_bottom)], radius=20, fill="#F59E0B")
+    draw.text((120, cta_top + 24), f"{cta_text[:36]}  ->", font=font_cta, fill="#0F172A")
+
+    # 5. Mandatory Disclosure Footer
+    draw.text((80, 966), f"#ad  |  {DISCLOSURE_TEXT}", font=font_disc, fill="#94A3B8")
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     img.save(out_path, format="PNG", optimize=True)
 
 
 def build_caption(item: dict, url: str) -> str:
-    title = item.get("title", "Amazon Find")
-    highlight = item.get("highlight", "").strip()
-    category = item.get("category", "Finds")
-    tag_slug = re.sub(r"[^a-zA-Z0-9]", "", category) or "AmazonFinds"
+    tagline = item.get("tagline") or item.get("title", "Amazon Find")
+    title = item.get("title", "")
     lines = [
+        f"{tagline}",
         f"{title}",
         "",
-        highlight,
+        f"Order on Amazon: {url}",
         "",
-        f"Check it out on Amazon: {url}",
-        "",
-        f"#ad #{tag_slug} | {DISCLOSURE_TEXT}",
+        f"#ad | {DISCLOSURE_TEXT}",
     ]
-    return "\n".join(line for line in lines if line is not None)
+    return "\n".join(line for line in lines if line)
 
 
 def generate_html_page(enriched_items: list[dict]) -> None:
@@ -179,19 +197,20 @@ def generate_html_page(enriched_items: list[dict]) -> None:
 
     cards_html = []
     for item in enriched_items:
+        tagline = item.get("tagline") or item["title"]
         cards_html.append(
             f"""
-            <article class="card" data-category="{html.escape(item['category'])}" data-search="{html.escape((item['title'] + ' ' + item['highlight']).lower())}">
+            <article class="card" data-category="{html.escape(item['category'])}" data-search="{html.escape((tagline + ' ' + item['title'] + ' ' + item['highlight']).lower())}">
               <div class="card-img-wrap">
-                <img src="cards/{html.escape(item['card_filename'])}" alt="{html.escape(item['title'])}" loading="lazy" />
+                <img src="cards/{html.escape(item['card_filename'])}" alt="{html.escape(tagline)}" loading="lazy" />
               </div>
               <div class="card-body">
                 <div class="meta">
                   <span class="badge">{html.escape(item['badge'])}</span>
                   <span class="cat">{html.escape(item['category'])}</span>
                 </div>
-                <h2>{html.escape(item['title'])}</h2>
-                <p>{html.escape(item['highlight'])}</p>
+                <h2>{html.escape(tagline)}</h2>
+                <p class="card-sub">{html.escape(item['title'])}</p>
                 <a class="cta" href="{html.escape(item['url'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">
                   {html.escape(item['cta'])} &rarr;
                 </a>
@@ -443,6 +462,7 @@ def main() -> None:
             {
                 "id": pid,
                 "title": raw.get("title", "Amazon Find"),
+                "tagline": raw.get("tagline") or raw.get("title", "Amazon Find"),
                 "category": raw.get("category", "Featured"),
                 "highlight": raw.get("highlight", ""),
                 "badge": raw.get("badge", "Pick"),
