@@ -207,6 +207,7 @@ def generate_html_page(enriched_items: list[dict]) -> None:
         for c in categories
     )
 
+    cache_buster = int(datetime.now(timezone.utc).timestamp())
     cards_html = []
     for item in enriched_items:
         tagline = item.get("tagline") or item["title"]
@@ -214,7 +215,7 @@ def generate_html_page(enriched_items: list[dict]) -> None:
             f"""
             <article class="card" data-category="{html.escape(item['category'])}" data-search="{html.escape((tagline + ' ' + item['title'] + ' ' + item['highlight']).lower())}">
               <div class="card-img-wrap">
-                <img src="cards/{html.escape(item['card_filename'])}" alt="{html.escape(tagline)}" loading="lazy" />
+                <img src="cards/{html.escape(item['card_filename'])}?v={cache_buster}" alt="{html.escape(tagline)}" loading="lazy" />
               </div>
               <div class="card-body">
                 <div class="meta">
