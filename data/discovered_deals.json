@@ -1,36 +1,64 @@
 {
-  "timestamp": "2026-11-26T09:35:54.274950+00:00",
+  "timestamp": "2026-11-30T10:19:16.188393+00:00",
   "marketplace": "amazon.in",
   "partner_tag": "ug0f7-21",
-  "count": 2,
+  "count": 4,
   "deals": [
     {
-      "id": "pigeon-handy-chopper",
-      "asin": "B01LWYX32K",
-      "title": "Pigeon 3-Blade Manual Vegetable Chopper (350ml)",
+      "id": "pigeon-mini-chopper",
+      "asin": "B01LWYDEQ7",
+      "title": "Pigeon New Handy Mini Vegetable Chopper (3-Blade)",
       "category": "Kitchen & Dining",
-      "highlight": "Chops onions, garlic, and veggies in seconds with a durable pull-string mechanism. Unbeatable daily kitchen essential.",
+      "highlight": "Chops onions, garlic, nuts and veggies in seconds with a heavy-duty pull string. #1 kitchen bestseller.",
       "badge": "\ud83d\udd25 9% Bestseller",
-      "demand_score": 98,
+      "demand_score": 99,
       "cta": "Check Offer on Amazon",
       "commission_rate": 9.0,
       "commission_label": "9% Commission",
       "tier": "Top Tier",
-      "affiliate_url": "https://www.amazon.in/dp/B01LWYX32K?tag=ug0f7-21"
+      "affiliate_url": "https://www.amazon.in/dp/B01LWYDEQ7?tag=ug0f7-21"
     },
     {
-      "id": "closet-motion-sensor-led",
-      "asin": "B095W84H65",
-      "title": "Rechargeable Magnetic Motion Sensor LED Light Bar",
-      "category": "Home & Organization",
-      "highlight": "Auto-sensing stick-on light bar for wardrobes, kitchen counters, stairs, and dark hallways. USB-C rechargeable.",
-      "badge": "\ud83d\udca1 9% Home Must-Have",
+      "id": "milton-thermosteel-flask",
+      "asin": "B01MQX9WNB",
+      "title": "Milton Thermosteel Flip Lid Insulated Stainless Steel Flask (750ml)",
+      "category": "Kitchen & Dining",
+      "highlight": "24-hour hot & cold vacuum insulation with 100% leakproof flip-lid and carry pouch. Everyday essential.",
+      "badge": "\u26a1 9% Top Brand",
+      "demand_score": 97,
+      "cta": "View on Amazon",
+      "commission_rate": 9.0,
+      "commission_label": "9% Commission",
+      "tier": "Top Tier",
+      "affiliate_url": "https://www.amazon.in/dp/B01MQX9WNB?tag=ug0f7-21"
+    },
+    {
+      "id": "prestige-iris-mixer-grinder",
+      "asin": "B0756K5DYZ",
+      "title": "Prestige Iris 750 Watt Mixer Grinder with 4 Multi-Utility Jars",
+      "category": "Kitchen & Dining",
+      "highlight": "Heavy-duty 750W motor for tough wet/dry grinding, chutney making, and juicing. Trusted kitchen staple.",
+      "badge": "\u2728 9% Kitchen Power",
       "demand_score": 96,
       "cta": "View on Amazon",
       "commission_rate": 9.0,
       "commission_label": "9% Commission",
       "tier": "Top Tier",
-      "affiliate_url": "https://www.amazon.in/dp/B095W84H65?tag=ug0f7-21"
+      "affiliate_url": "https://www.amazon.in/dp/B0756K5DYZ?tag=ug0f7-21"
+    },
+    {
+      "id": "instacuppa-milk-frother",
+      "asin": "B0CR1NBCFR",
+      "title": "InstaCuppa 4-in-1 Electric Milk Frother & Coffee Foam Maker",
+      "category": "Kitchen & Dining",
+      "highlight": "Creates rich cafe-style velvety froth for cappuccino, latte, and cold coffee in under 30 seconds.",
+      "badge": "\u2615 9% Coffee Find",
+      "demand_score": 95,
+      "cta": "Check Today's Price",
+      "commission_rate": 9.0,
+      "commission_label": "9% Commission",
+      "tier": "Top Tier",
+      "affiliate_url": "https://www.amazon.in/dp/B0CR1NBCFR?tag=ug0f7-21"
     }
   ]
 }

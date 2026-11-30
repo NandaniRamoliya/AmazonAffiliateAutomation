@@ -1,22 +1,52 @@
 [
   {
-    "id": "sample-1",
-    "asin": "B0EXAMPLE01",
-    "affiliate_url": "",
-    "title": "Sample Wireless Noise-Canceling Headphones",
-    "category": "Tech & Audio",
-    "highlight": "40-hour battery life, USB-C fast charge, and crisp call clarity for daily work.",
-    "badge": "Top Pick",
-    "cta": "Check Today's Offer on Amazon"
+    "id": "pigeon-mini-chopper",
+    "asin": "B01LWYDEQ7",
+    "affiliate_url": "https://www.amazon.in/dp/B01LWYDEQ7?tag=ug0f7-21",
+    "title": "Pigeon New Handy Mini Vegetable Chopper (3-Blade)",
+    "category": "Kitchen & Dining",
+    "highlight": "Chops onions, garlic, nuts and veggies in seconds with a heavy-duty pull string. #1 kitchen bestseller.",
+    "badge": "🔥 9% Bestseller",
+    "cta": "Check Offer on Amazon"
   },
   {
-    "id": "sample-2",
-    "asin": "B0EXAMPLE02",
-    "affiliate_url": "",
-    "title": "Sample Ergonomic Laptop Stand",
-    "category": "Desk Setup",
-    "highlight": "Foldable aluminum frame with 6 height angles to reduce neck strain.",
-    "badge": "Desk Essential",
+    "id": "milton-thermosteel-flask",
+    "asin": "B01MQX9WNB",
+    "affiliate_url": "https://www.amazon.in/dp/B01MQX9WNB?tag=ug0f7-21",
+    "title": "Milton Thermosteel Flip Lid Insulated Stainless Steel Flask (750ml)",
+    "category": "Kitchen & Dining",
+    "highlight": "24-hour hot & cold vacuum insulation with 100% leakproof flip-lid and carry pouch. Everyday essential.",
+    "badge": "⚡ 9% Top Brand",
     "cta": "View on Amazon"
+  },
+  {
+    "id": "prestige-iris-mixer-grinder",
+    "asin": "B0756K5DYZ",
+    "affiliate_url": "https://www.amazon.in/dp/B0756K5DYZ?tag=ug0f7-21",
+    "title": "Prestige Iris 750 Watt Mixer Grinder with 4 Multi-Utility Jars",
+    "category": "Kitchen & Dining",
+    "highlight": "Heavy-duty 750W motor for tough wet/dry grinding, chutney making, and juicing. Trusted kitchen staple.",
+    "badge": "✨ 9% Kitchen Power",
+    "cta": "View on Amazon"
+  },
+  {
+    "id": "instacuppa-milk-frother",
+    "asin": "B0CR1NBCFR",
+    "affiliate_url": "https://www.amazon.in/dp/B0CR1NBCFR?tag=ug0f7-21",
+    "title": "InstaCuppa 4-in-1 Electric Milk Frother & Coffee Foam Maker",
+    "category": "Kitchen & Dining",
+    "highlight": "Creates rich cafe-style velvety froth for cappuccino, latte, and cold coffee in under 30 seconds.",
+    "badge": "☕ 9% Coffee Find",
+    "cta": "Check Today's Price"
+  },
+  {
+    "id": "safari-omega-laptop-backpack",
+    "asin": "B097JJ2CK6",
+    "affiliate_url": "https://www.amazon.in/dp/B097JJ2CK6?tag=ug0f7-21",
+    "title": "Safari Omega 30L Water Resistant Laptop Backpack with Raincover",
+    "category": "Luggage & Travel Bags",
+    "highlight": "Ergonomic padded straps, 3 spacious compartments, and built-in hidden raincover for office and daily college.",
+    "badge": "🎒 8% Travel Must-Have",
+    "cta": "Check Offer on Amazon"
   }
 ]

@@ -1,14 +1,32 @@
 [
   {
-    "id": "sample-1",
-    "url": "https://www.amazon.in/dp/B0EXAMPLE01?tag=ug0f7-21",
-    "card": "cards/sample-1.png",
-    "caption": "Sample Wireless Noise-Canceling Headphones\n\n40-hour battery life, USB-C fast charge, and crisp call clarity for daily work.\n\nCheck it out on Amazon: https://www.amazon.in/dp/B0EXAMPLE01?tag=ug0f7-21\n\n#ad #TechAudio | As an Amazon Associate I earn from qualifying purchases."
+    "id": "pigeon-mini-chopper",
+    "url": "https://www.amazon.in/dp/B01LWYDEQ7?tag=ug0f7-21",
+    "card": "cards/pigeon-mini-chopper.png",
+    "caption": "Pigeon New Handy Mini Vegetable Chopper (3-Blade)\n\nChops onions, garlic, nuts and veggies in seconds with a heavy-duty pull string. #1 kitchen bestseller.\n\nCheck it out on Amazon: https://www.amazon.in/dp/B01LWYDEQ7?tag=ug0f7-21\n\n#ad #KitchenDining | As an Amazon Associate I earn from qualifying purchases."
   },
   {
-    "id": "sample-2",
-    "url": "https://www.amazon.in/dp/B0EXAMPLE02?tag=ug0f7-21",
-    "card": "cards/sample-2.png",
-    "caption": "Sample Ergonomic Laptop Stand\n\nFoldable aluminum frame with 6 height angles to reduce neck strain.\n\nCheck it out on Amazon: https://www.amazon.in/dp/B0EXAMPLE02?tag=ug0f7-21\n\n#ad #DeskSetup | As an Amazon Associate I earn from qualifying purchases."
+    "id": "milton-thermosteel-flask",
+    "url": "https://www.amazon.in/dp/B01MQX9WNB?tag=ug0f7-21",
+    "card": "cards/milton-thermosteel-flask.png",
+    "caption": "Milton Thermosteel Flip Lid Insulated Stainless Steel Flask (750ml)\n\n24-hour hot & cold vacuum insulation with 100% leakproof flip-lid and carry pouch. Everyday essential.\n\nCheck it out on Amazon: https://www.amazon.in/dp/B01MQX9WNB?tag=ug0f7-21\n\n#ad #KitchenDining | As an Amazon Associate I earn from qualifying purchases."
+  },
+  {
+    "id": "prestige-iris-mixer-grinder",
+    "url": "https://www.amazon.in/dp/B0756K5DYZ?tag=ug0f7-21",
+    "card": "cards/prestige-iris-mixer-grinder.png",
+    "caption": "Prestige Iris 750 Watt Mixer Grinder with 4 Multi-Utility Jars\n\nHeavy-duty 750W motor for tough wet/dry grinding, chutney making, and juicing. Trusted kitchen staple.\n\nCheck it out on Amazon: https://www.amazon.in/dp/B0756K5DYZ?tag=ug0f7-21\n\n#ad #KitchenDining | As an Amazon Associate I earn from qualifying purchases."
+  },
+  {
+    "id": "instacuppa-milk-frother",
+    "url": "https://www.amazon.in/dp/B0CR1NBCFR?tag=ug0f7-21",
+    "card": "cards/instacuppa-milk-frother.png",
+    "caption": "InstaCuppa 4-in-1 Electric Milk Frother & Coffee Foam Maker\n\nCreates rich cafe-style velvety froth for cappuccino, latte, and cold coffee in under 30 seconds.\n\nCheck it out on Amazon: https://www.amazon.in/dp/B0CR1NBCFR?tag=ug0f7-21\n\n#ad #KitchenDining | As an Amazon Associate I earn from qualifying purchases."
+  },
+  {
+    "id": "safari-omega-laptop-backpack",
+    "url": "https://www.amazon.in/dp/B097JJ2CK6?tag=ug0f7-21",
+    "card": "cards/safari-omega-laptop-backpack.png",
+    "caption": "Safari Omega 30L Water Resistant Laptop Backpack with Raincover\n\nErgonomic padded straps, 3 spacious compartments, and built-in hidden raincover for office and daily college.\n\nCheck it out on Amazon: https://www.amazon.in/dp/B097JJ2CK6?tag=ug0f7-21\n\n#ad #LuggageTravelBags | As an Amazon Associate I earn from qualifying purchases."
   }
 ]
