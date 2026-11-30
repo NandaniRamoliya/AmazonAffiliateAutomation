@@ -82,17 +82,30 @@ def slugify(text: str) -> str:
     return re.sub(r"[^a-zA-Z0-9_-]+", "-", text).strip("-").lower() or "item"
 
 
-def fetch_product_image(asin: str) -> Image.Image | None:
-    """Fetch official product photo from Amazon CDN without scraping."""
-    if not asin:
-        return None
-    url = f"https://images-eu.ssl-images-amazon.com/images/P/{asin}.01._SCLZZZZZZZ_SX600_.jpg"
-    try:
-        resp = requests.get(url, timeout=10)
-        if resp.ok and len(resp.content) > 1000:
-            return Image.open(io.BytesIO(resp.content)).convert("RGBA")
-    except Exception:
-        pass
+def fetch_product_image(item: dict) -> Image.Image | None:
+    """Fetch official product photo from custom image_url or Amazon CDN without scraping."""
+    candidate_urls = []
+    custom_url = (item.get("image_url") or "").strip()
+    if custom_url:
+        candidate_urls.append(custom_url)
+
+    asin = (item.get("asin") or "").strip().upper()
+    if asin:
+        candidate_urls.extend([
+            f"https://images-eu.ssl-images-amazon.com/images/P/{asin}.01._SCLZZZZZZZ_SX600_.jpg",
+            f"https://images-na.ssl-images-amazon.com/images/P/{asin}.01._SCLZZZZZZZ_SX600_.jpg",
+            f"https://m.media-amazon.com/images/P/{asin}.01._SCLZZZZZZZ_SX600_.jpg",
+        ])
+
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
+    for url in candidate_urls:
+        try:
+            resp = requests.get(url, headers=headers, timeout=8)
+            # Amazon returns a 43-byte transparent gif if not found; we check len > 1000
+            if resp.ok and len(resp.content) > 1000 and "image" in resp.headers.get("content-type", ""):
+                return Image.open(io.BytesIO(resp.content)).convert("RGBA")
+        except Exception:
+            continue
     return None
 
 
@@ -148,8 +161,7 @@ def generate_deal_card(item: dict, url: str, out_path: Path) -> None:
     )
 
     # Place real product photo inside showcase box
-    asin = (item.get("asin") or "").strip().upper()
-    prod_img = fetch_product_image(asin)
+    prod_img = fetch_product_image(item)
     if prod_img:
         max_w = (width - 160) - 60
         max_h = (box_bottom - box_top) - 60

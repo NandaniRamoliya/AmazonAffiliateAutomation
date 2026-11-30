@@ -64,6 +64,7 @@ CURATED_HIGH_DEMAND_POOL = [
     {
         "id": "instacuppa-milk-frother",
         "asin": "B0CR1NBCFR",
+        "image_url": "https://m.media-amazon.com/images/I/51P-47RtavL.jpg",
         "title": "InstaCuppa Electric Milk Frother & Mixer",
         "tagline": "Cafe-Style Velvet Foam in 15 Seconds ☕",
         "category": "Kitchen & Dining",
@@ -183,6 +184,7 @@ def save_discovered(deals: list[dict], apply_to_products: bool = False) -> None:
                 "id": d["id"],
                 "asin": d["asin"],
                 "affiliate_url": d["affiliate_url"],
+                "image_url": d.get("image_url", ""),
                 "title": d["title"],
                 "tagline": d.get("tagline") or d["title"],
                 "category": d["category"],
