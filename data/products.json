@@ -59,5 +59,44 @@
     "badge": "\ud83c\udf92 8% Travel Must-Have",
     "cta": "Check Offer on Amazon",
     "added_at": "2026-12-01T12:20:46.470457+00:00"
+  },
+  {
+    "id": "scotch-brite-spin-mop",
+    "asin": "B07LDKFM2Y",
+    "affiliate_url": "https://www.amazon.in/dp/B07LDKFM2Y?tag=ug0f7-21",
+    "image_url": "",
+    "title": "Scotch-Brite 2-in-1 Twin Bucket Spin Mop",
+    "tagline": "Hands-Free 360 Floor Cleaning Made Effortless \u2728",
+    "category": "Home & Organization",
+    "highlight": "Twin bucket spin wringer with microfiber refill and easy wheels.",
+    "badge": "\u2728 9% Home Bestseller",
+    "cta": "View on Amazon",
+    "added_at": "2026-12-01T12:23:10.641994+00:00"
+  },
+  {
+    "id": "pigeon-amaze-kettle",
+    "asin": "B07WMS7TWB",
+    "affiliate_url": "https://www.amazon.in/dp/B07WMS7TWB?tag=ug0f7-21",
+    "image_url": "",
+    "title": "Pigeon Amaze Plus Electric Kettle (1.5L)",
+    "tagline": "Boil Water, Tea & Noodles in Minutes \u26a1",
+    "category": "Kitchen & Dining",
+    "highlight": "1300W stainless steel electric kettle with auto shut-off safety.",
+    "badge": "\ud83d\udd25 9% Kitchen Staple",
+    "cta": "Check Offer on Amazon",
+    "added_at": "2026-12-01T12:23:10.641994+00:00"
+  },
+  {
+    "id": "solimo-storage-baskets",
+    "asin": "B07VD8NK86",
+    "affiliate_url": "https://www.amazon.in/dp/B07VD8NK86?tag=ug0f7-21",
+    "image_url": "",
+    "title": "Solimo 4-Piece Woven Storage Basket Set",
+    "tagline": "Declutter Kitchen, Wardrobe & Study in Minutes \ud83d\udce6",
+    "category": "Home & Organization",
+    "highlight": "Durable BPA-free woven storage baskets in 4 multi-use sizes.",
+    "badge": "\ud83d\udce6 9% Space Saver",
+    "cta": "Check Offer on Amazon",
+    "added_at": "2026-12-01T12:23:10.641994+00:00"
   }
 ]
