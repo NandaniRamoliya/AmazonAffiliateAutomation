@@ -86,23 +86,37 @@
     }
     .card-img-wrap {
       position: relative;
-      background: #0b0f19;
+      display: block;
+      background: #ffffff;
+      padding: 18px;
+      text-decoration: none;
+    }
+    .discount-pill {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
     }
     .card-img-wrap img {
       width: 100%;
       aspect-ratio: 1 / 1;
       object-fit: contain;
       display: block;
-      background: #0b0f19;
+      background: #ffffff;
     }
     .view-switch {
       display: flex;
       gap: 6px;
       justify-content: center;
-      padding: 8px;
-      background: #131c2e;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
     }
     .view-btn {
       background: transparent;
@@ -159,9 +173,16 @@
       border-top: 1px solid var(--border);
     }
     .share-label {
-      font-size: 0.74rem;
+      font-size: 0.76rem;
       color: var(--muted);
-      margin-bottom: 8px;
+      cursor: pointer;
+      user-select: none;
+      text-align: center;
+      list-style: none;
+    }
+    .share-box[open] .share-label {
+      margin-bottom: 10px;
+      color: var(--accent);
     }
     .share-actions {
       display: grid;
@@ -252,18 +273,18 @@
                 </div>
               </div>
               <div class="card-body">
-                <div class="meta">
-                  <span class="badge">🔥 9% Bestseller</span>
-                  <span class="cat">Kitchen &amp; Dining</span>
-                </div>
-                <h2>Chop Any Veggie in 5 Seconds ⚡</h2>
-                <p class="card-sub">Pigeon 3-Blade Mini Chopper</p>
                 <a class="cta" href="https://www.amazon.in/dp/B01LWYDEQ7?tag=ug0f7-21" target="_blank" rel="nofollow sponsored noopener noreferrer">
-                  Check Offer on Amazon &rarr;
+                  Check Discount on Amazon &rarr;
                 </a>
+                <p class="card-disc">#ad &middot; Amazon link</p>
 
-                <div class="share-box">
-                  <div class="share-label">Quick Post &amp; Download (Auto-clears in 24h):</div>
+                <details class="share-box">
+                  <summary class="share-label">Share &amp; Download Cards (WhatsApp / IG / FB / Pinterest)</summary>
+                  <div class="view-switch">
+                    <button type="button" class="view-btn active" onclick="switchView(0, 'cards/pigeon-mini-chopper_photo.jpg?v=1796132520', this)">Amazon Photo</button>
+                    <button type="button" class="view-btn" onclick="switchView(0, 'cards/pigeon-mini-chopper.png?v=1796132520', this)">1:1 Card</button>
+                    <button type="button" class="view-btn" onclick="switchView(0, 'cards/pigeon-mini-chopper_story.png?v=1796132520', this)">9:16 Story</button>
+                  </div>
                   <div class="share-actions">
                     <button type="button" class="mini-btn" onclick="copyText(this)" data-copy="Chop Any Veggie in 5 Seconds ⚡
 Pigeon 3-Blade Mini Chopper
@@ -293,9 +314,7 @@ Link: https://www.amazon.in/dp/B01LWYDEQ7?tag=ug0f7-21">Pinterest</button>
                     <a class="dl-link" href="cards/pigeon-mini-chopper.png?v=1796127793" download="pigeon-mini-chopper_1x1.png">⬇ 1:1 Post</a>
                     <a class="dl-link" href="cards/pigeon-mini-chopper_story.png?v=1796127793" download="pigeon-mini-chopper_9x16_story.png">⬇ 9:16 Story/Pin</a>
                   </div>
-                </div>
-
-                <p class="card-disc">#ad &middot; Amazon link</p>
+                </details>
               </div>
             </article>
             
@@ -309,18 +328,18 @@ Link: https://www.amazon.in/dp/B01LWYDEQ7?tag=ug0f7-21">Pinterest</button>
                 </div>
               </div>
               <div class="card-body">
-                <div class="meta">
-                  <span class="badge">⚡ 9% Top Brand</span>
-                  <span class="cat">Kitchen &amp; Dining</span>
-                </div>
-                <h2>Keep Drinks Hot or Cold for 24 Hours 🔥</h2>
-                <p class="card-sub">Milton Thermosteel Insulated Flask (750ml)</p>
                 <a class="cta" href="https://www.amazon.in/dp/B01MQX9WNB?tag=ug0f7-21" target="_blank" rel="nofollow sponsored noopener noreferrer">
-                  View on Amazon &rarr;
+                  Check Discount on Amazon &rarr;
                 </a>
+                <p class="card-disc">#ad &middot; Amazon link</p>
 
-                <div class="share-box">
-                  <div class="share-label">Quick Post &amp; Download (Auto-clears in 24h):</div>
+                <details class="share-box">
+                  <summary class="share-label">Share &amp; Download Cards (WhatsApp / IG / FB / Pinterest)</summary>
+                  <div class="view-switch">
+                    <button type="button" class="view-btn active" onclick="switchView(1, 'cards/milton-thermosteel-flask_photo.jpg?v=1796132520', this)">Amazon Photo</button>
+                    <button type="button" class="view-btn" onclick="switchView(1, 'cards/milton-thermosteel-flask.png?v=1796132520', this)">1:1 Card</button>
+                    <button type="button" class="view-btn" onclick="switchView(1, 'cards/milton-thermosteel-flask_story.png?v=1796132520', this)">9:16 Story</button>
+                  </div>
                   <div class="share-actions">
                     <button type="button" class="mini-btn" onclick="copyText(this)" data-copy="Keep Drinks Hot or Cold for 24 Hours 🔥
 Milton Thermosteel Insulated Flask (750ml)
@@ -350,9 +369,7 @@ Link: https://www.amazon.in/dp/B01MQX9WNB?tag=ug0f7-21">Pinterest</button>
                     <a class="dl-link" href="cards/milton-thermosteel-flask.png?v=1796127793" download="milton-thermosteel-flask_1x1.png">⬇ 1:1 Post</a>
                     <a class="dl-link" href="cards/milton-thermosteel-flask_story.png?v=1796127793" download="milton-thermosteel-flask_9x16_story.png">⬇ 9:16 Story/Pin</a>
                   </div>
-                </div>
-
-                <p class="card-disc">#ad &middot; Amazon link</p>
+                </details>
               </div>
             </article>
             
@@ -366,18 +383,18 @@ Link: https://www.amazon.in/dp/B01MQX9WNB?tag=ug0f7-21">Pinterest</button>
                 </div>
               </div>
               <div class="card-body">
-                <div class="meta">
-                  <span class="badge">✨ 9% Kitchen Power</span>
-                  <span class="cat">Kitchen &amp; Dining</span>
-                </div>
-                <h2>Heavy-Duty 750W Tough Grinding Made Easy ✨</h2>
-                <p class="card-sub">Prestige Iris 750W Mixer Grinder (4 Jars)</p>
                 <a class="cta" href="https://www.amazon.in/dp/B0756K5DYZ?tag=ug0f7-21" target="_blank" rel="nofollow sponsored noopener noreferrer">
-                  View on Amazon &rarr;
+                  Check Discount on Amazon &rarr;
                 </a>
+                <p class="card-disc">#ad &middot; Amazon link</p>
 
-                <div class="share-box">
-                  <div class="share-label">Quick Post &amp; Download (Auto-clears in 24h):</div>
+                <details class="share-box">
+                  <summary class="share-label">Share &amp; Download Cards (WhatsApp / IG / FB / Pinterest)</summary>
+                  <div class="view-switch">
+                    <button type="button" class="view-btn active" onclick="switchView(2, 'cards/prestige-iris-mixer-grinder_photo.jpg?v=1796132520', this)">Amazon Photo</button>
+                    <button type="button" class="view-btn" onclick="switchView(2, 'cards/prestige-iris-mixer-grinder.png?v=1796132520', this)">1:1 Card</button>
+                    <button type="button" class="view-btn" onclick="switchView(2, 'cards/prestige-iris-mixer-grinder_story.png?v=1796132520', this)">9:16 Story</button>
+                  </div>
                   <div class="share-actions">
                     <button type="button" class="mini-btn" onclick="copyText(this)" data-copy="Heavy-Duty 750W Tough Grinding Made Easy ✨
 Prestige Iris 750W Mixer Grinder (4 Jars)
@@ -407,9 +424,7 @@ Link: https://www.amazon.in/dp/B0756K5DYZ?tag=ug0f7-21">Pinterest</button>
                     <a class="dl-link" href="cards/prestige-iris-mixer-grinder.png?v=1796127793" download="prestige-iris-mixer-grinder_1x1.png">⬇ 1:1 Post</a>
                     <a class="dl-link" href="cards/prestige-iris-mixer-grinder_story.png?v=1796127793" download="prestige-iris-mixer-grinder_9x16_story.png">⬇ 9:16 Story/Pin</a>
                   </div>
-                </div>
-
-                <p class="card-disc">#ad &middot; Amazon link</p>
+                </details>
               </div>
             </article>
             
@@ -423,18 +438,18 @@ Link: https://www.amazon.in/dp/B0756K5DYZ?tag=ug0f7-21">Pinterest</button>
                 </div>
               </div>
               <div class="card-body">
-                <div class="meta">
-                  <span class="badge">☕ 9% Coffee Find</span>
-                  <span class="cat">Kitchen &amp; Dining</span>
-                </div>
-                <h2>Cafe-Style Velvet Foam in 15 Seconds ☕</h2>
-                <p class="card-sub">InstaCuppa Electric Milk Frother &amp; Mixer</p>
                 <a class="cta" href="https://www.amazon.in/dp/B0CR1NBCFR?tag=ug0f7-21" target="_blank" rel="nofollow sponsored noopener noreferrer">
-                  Check Today&#x27;s Price &rarr;
+                  Check Discount on Amazon &rarr;
                 </a>
+                <p class="card-disc">#ad &middot; Amazon link</p>
 
-                <div class="share-box">
-                  <div class="share-label">Quick Post &amp; Download (Auto-clears in 24h):</div>
+                <details class="share-box">
+                  <summary class="share-label">Share &amp; Download Cards (WhatsApp / IG / FB / Pinterest)</summary>
+                  <div class="view-switch">
+                    <button type="button" class="view-btn active" onclick="switchView(3, 'cards/instacuppa-milk-frother_photo.jpg?v=1796132520', this)">Amazon Photo</button>
+                    <button type="button" class="view-btn" onclick="switchView(3, 'cards/instacuppa-milk-frother.png?v=1796132520', this)">1:1 Card</button>
+                    <button type="button" class="view-btn" onclick="switchView(3, 'cards/instacuppa-milk-frother_story.png?v=1796132520', this)">9:16 Story</button>
+                  </div>
                   <div class="share-actions">
                     <button type="button" class="mini-btn" onclick="copyText(this)" data-copy="Cafe-Style Velvet Foam in 15 Seconds ☕
 InstaCuppa Electric Milk Frother &amp; Mixer
@@ -464,9 +479,7 @@ Link: https://www.amazon.in/dp/B0CR1NBCFR?tag=ug0f7-21">Pinterest</button>
                     <a class="dl-link" href="cards/instacuppa-milk-frother.png?v=1796127793" download="instacuppa-milk-frother_1x1.png">⬇ 1:1 Post</a>
                     <a class="dl-link" href="cards/instacuppa-milk-frother_story.png?v=1796127793" download="instacuppa-milk-frother_9x16_story.png">⬇ 9:16 Story/Pin</a>
                   </div>
-                </div>
-
-                <p class="card-disc">#ad &middot; Amazon link</p>
+                </details>
               </div>
             </article>
             
@@ -480,18 +493,18 @@ Link: https://www.amazon.in/dp/B0CR1NBCFR?tag=ug0f7-21">Pinterest</button>
                 </div>
               </div>
               <div class="card-body">
-                <div class="meta">
-                  <span class="badge">🎒 8% Travel Must-Have</span>
-                  <span class="cat">Luggage &amp; Travel Bags</span>
-                </div>
-                <h2>Water-Resistant 30L Everyday College &amp; Office Bag 🎒</h2>
-                <p class="card-sub">Safari Omega 30L Rainproof Laptop Backpack</p>
                 <a class="cta" href="https://www.amazon.in/dp/B097JJ2CK6?tag=ug0f7-21" target="_blank" rel="nofollow sponsored noopener noreferrer">
-                  Check Offer on Amazon &rarr;
+                  Check Discount on Amazon &rarr;
                 </a>
+                <p class="card-disc">#ad &middot; Amazon link</p>
 
-                <div class="share-box">
-                  <div class="share-label">Quick Post &amp; Download (Auto-clears in 24h):</div>
+                <details class="share-box">
+                  <summary class="share-label">Share &amp; Download Cards (WhatsApp / IG / FB / Pinterest)</summary>
+                  <div class="view-switch">
+                    <button type="button" class="view-btn active" onclick="switchView(4, 'cards/safari-omega-laptop-backpack_photo.jpg?v=1796132520', this)">Amazon Photo</button>
+                    <button type="button" class="view-btn" onclick="switchView(4, 'cards/safari-omega-laptop-backpack.png?v=1796132520', this)">1:1 Card</button>
+                    <button type="button" class="view-btn" onclick="switchView(4, 'cards/safari-omega-laptop-backpack_story.png?v=1796132520', this)">9:16 Story</button>
+                  </div>
                   <div class="share-actions">
                     <button type="button" class="mini-btn" onclick="copyText(this)" data-copy="Water-Resistant 30L Everyday College &amp; Office Bag 🎒
 Safari Omega 30L Rainproof Laptop Backpack
@@ -692,9 +705,7 @@ Link: https://www.amazon.in/dp/B07VD8NK86?tag=ug0f7-21">Pinterest</button>
                     <a class="dl-link" href="cards/solimo-storage-baskets.png?v=1796127793" download="solimo-storage-baskets_1x1.png">⬇ 1:1 Post</a>
                     <a class="dl-link" href="cards/solimo-storage-baskets_story.png?v=1796127793" download="solimo-storage-baskets_9x16_story.png">⬇ 9:16 Story/Pin</a>
                   </div>
-                </div>
-
-                <p class="card-disc">#ad &middot; Amazon link</p>
+                </details>
               </div>
             </article>
             

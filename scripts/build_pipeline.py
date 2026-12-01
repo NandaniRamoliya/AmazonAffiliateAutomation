@@ -168,90 +168,76 @@ def render_deal_card(
     vertical: bool = False,
 ) -> None:
     """
-    Render universal clean deal cards featuring the exact Amazon product photo + 1 solid tagline.
-    - vertical=False -> 1080x1080 (Telegram, Facebook, Instagram Feed, Website)
-    - vertical=True  -> 1080x1920 (WhatsApp Status, Instagram Stories, Pinterest Pins)
+    Render minimal, high-converting pure-white cards:
+    - Large exact Amazon product photo
+    - Crisp Discount / Deal pill badge at top
+    - Direct Amazon CTA button + mandatory #ad disclosure at bottom
     """
     width = 1080
     height = 1920 if vertical else 1080
-    img = Image.new("RGB", (width, height), "#0B0F19")
+    img = Image.new("RGB", (width, height), "#FFFFFF")
     draw = ImageDraw.Draw(img)
 
-    margin = 44
+    # Subtle light border so white card stands out cleanly on dark or light feeds
     draw.rounded_rectangle(
-        [(margin, margin), (width - margin, height - margin)],
-        radius=36,
-        fill="#0F172A",
-        outline="#1E293B",
+        [(18, 18), (width - 18, height - 18)],
+        radius=32,
+        fill="#FFFFFF",
+        outline="#E2E8F0",
         width=3,
     )
 
-    badge_text = (strip_emojis_for_pil(item.get("badge") or "TOP PICK") or "TOP PICK").upper()
-    category_text = (strip_emojis_for_pil(item.get("category") or "AMAZON FIND") or "AMAZON FIND").upper()
-    tagline = strip_emojis_for_pil(item.get("tagline") or item.get("title", "Amazon Find"))
-    title = strip_emojis_for_pil(item.get("title", ""))
-    cta_text = strip_emojis_for_pil(item.get("cta") or "Check Offer on Amazon")
+    discount_text = (strip_emojis_for_pil(item.get("discount") or item.get("badge") or "TODAY'S DEAL") or "TODAY'S DEAL").upper()
+    cta_text = strip_emojis_for_pil(item.get("cta") or "Check Discount on Amazon")
 
-    pad_x = 84
-    font_badge = load_font(24 if not vertical else 28, bold=True)
-    font_cat = load_font(22 if not vertical else 26, bold=False)
-    font_tagline = load_font(44 if not vertical else 56, bold=True)
-    font_sub = load_font(26 if not vertical else 30, bold=False)
-    font_cta = load_font(32 if not vertical else 38, bold=True)
-    font_disc = load_font(21 if not vertical else 24, bold=False)
+    pad_x = 64
+    font_disc_pill = load_font(28 if not vertical else 34, bold=True)
+    font_ad = load_font(24 if not vertical else 28, bold=True)
+    font_cta = load_font(34 if not vertical else 42, bold=True)
+    font_footer = load_font(20 if not vertical else 23, bold=False)
 
-    # Top Badge Pill + Category
-    badge_y = 78 if not vertical else 104
-    badge_h = 48 if not vertical else 58
-    badge_bbox = draw.textbbox((0, 0), badge_text[:22], font=font_badge)
-    badge_w = (badge_bbox[2] - badge_bbox[0]) + 44
-    draw.rounded_rectangle([(pad_x, badge_y), (pad_x + badge_w, badge_y + badge_h)], radius=24, fill="#F59E0B")
-    _draw_centered_text(draw, (pad_x, badge_y, pad_x + badge_w, badge_y + badge_h), badge_text[:22], font_badge, "#0F172A")
-    draw.text((pad_x + badge_w + 22, badge_y + (badge_h - 28) // 2), category_text[:26], font=font_cat, fill="#94A3B8")
+    # Top Discount / Offer Pill + #ad badge
+    pill_y = 52 if not vertical else 90
+    pill_h = 54 if not vertical else 66
+    pill_bbox = draw.textbbox((0, 0), discount_text[:28], font=font_disc_pill)
+    pill_w = min((pill_bbox[2] - pill_bbox[0]) + 48, width - pad_x * 2 - 110)
 
-    # 1 Solid Tagline
-    wrap_width = 33 if not vertical else 26
-    tagline_lines = textwrap.wrap(tagline, width=wrap_width)[:2]
-    y_cursor = (badge_y + badge_h + 24) if not vertical else (badge_y + badge_h + 44)
-    line_step = 54 if not vertical else 68
-    for line in tagline_lines:
-        draw.text((pad_x, y_cursor), line, font=font_tagline, fill="#F8FAFC")
-        y_cursor += line_step
+    draw.rounded_rectangle([(pad_x, pill_y), (pad_x + pill_w, pill_y + pill_h)], radius=28, fill="#DC2626")
+    _draw_centered_text(draw, (pad_x, pill_y, pad_x + pill_w, pill_y + pill_h), discount_text[:28], font_disc_pill, "#FFFFFF")
 
-    # Product Photo Showcase Box (exact Amazon photo)
+    draw.text((width - pad_x - 62, pill_y + (pill_h - 28) // 2), "#ad", font=font_ad, fill="#64748B")
+
+    # Massive Clean Exact Amazon Product Photo
     if not vertical:
-        box_top = max(y_cursor + 18, 250)
-        box_bottom = 825
-        _paste_product_photo(img, draw, prod_img, (pad_x, box_top, width - pad_x, box_bottom), pad=28)
-        cta_top, cta_bottom = 852, 932
-        disc_y = 972
+        photo_box = (pad_x, 128, width - pad_x, 868)
+        cta_top, cta_bottom = 892, 980
+        footer_y = 1004
     else:
-        box_top = max(y_cursor + 36, 360)
-        box_bottom = box_top + 920
-        _paste_product_photo(img, draw, prod_img, (pad_x, box_top, width - pad_x, box_bottom), pad=42)
+        photo_box = (pad_x, 220, width - pad_x, 1440)
+        cta_top, cta_bottom = 1520, 1640
+        footer_y = 1805
 
-        # Product Title Sub-line for vertical story/pin
-        title_lines = textwrap.wrap(title, width=42)[:2]
-        ty = box_bottom + 42
-        for tline in title_lines:
-            _draw_centered_text(draw, (pad_x, ty, width - pad_x, ty + 38), tline, font_sub, "#CBD5E1")
-            ty += 42
+    if prod_img:
+        x1, y1, x2, y2 = photo_box
+        copy_img = prod_img.copy()
+        copy_img.thumbnail((x2 - x1, y2 - y1), Image.Resampling.LANCZOS)
+        img_x = x1 + ((x2 - x1) - copy_img.width) // 2
+        img_y = y1 + ((y2 - y1) - copy_img.height) // 2
+        img.paste(copy_img, (img_x, img_y), copy_img)
+    else:
+        _draw_centered_text(draw, photo_box, "Photo Available on Amazon", load_font(32), "#64748B")
 
-        cta_top, cta_bottom = 1520, 1630
-        # Leave clean breathing space below CTA for Instagram/WhatsApp Link Sticker
-        disc_y = 1805
-
-    # CTA Button
-    draw.rounded_rectangle([(pad_x, cta_top), (width - pad_x, cta_bottom)], radius=22, fill="#F59E0B")
-    _draw_centered_text(draw, (pad_x, cta_top, width - pad_x, cta_bottom), f"{cta_text[:34]}  ->", font_cta, "#0F172A")
+    # Bright Amazon CTA Button
+    draw.rounded_rectangle([(pad_x, cta_top), (width - pad_x, cta_bottom)], radius=24, fill="#FF9900")
+    _draw_centered_text(draw, (pad_x, cta_top, width - pad_x, cta_bottom), f"{cta_text[:34]}  ->", font=font_cta, fill="#0F172A")
 
     # Mandatory Amazon Associates Disclosure Footer
     _draw_centered_text(
         draw,
-        (pad_x, disc_y, width - pad_x, disc_y + 34),
+        (pad_x, footer_y, width - pad_x, footer_y + 34),
         f"#ad  |  {DISCLOSURE_TEXT}",
-        font_disc,
-        "#94A3B8",
+        font_footer,
+        "#64748B",
     )
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -433,6 +419,7 @@ def generate_html_page(enriched_items: list[dict]) -> None:
     cards_html = []
     for idx, item in enumerate(enriched_items):
         tagline = item.get("tagline") or item["title"]
+        discount_label = item.get("discount") or item.get("badge") or "Check Discount"
         photo_src = f"cards/{html.escape(item['photo_filename'])}?v={cache_buster}" if item["photo_filename"] else f"cards/{html.escape(item['card_filename'])}?v={cache_buster}"
         card_src = f"cards/{html.escape(item['card_filename'])}?v={cache_buster}"
         story_src = f"cards/{html.escape(item['story_filename'])}?v={cache_buster}"
@@ -443,27 +430,23 @@ def generate_html_page(enriched_items: list[dict]) -> None:
         cards_html.append(
             f"""
             <article class="card" data-category="{html.escape(item['category'])}" data-search="{html.escape((tagline + ' ' + item['title'] + ' ' + item['highlight']).lower())}">
-              <div class="card-img-wrap">
-                <img id="preview-{idx}" src="{card_src}" alt="{html.escape(tagline)}" loading="lazy" />
-                <div class="view-switch">
-                  <button type="button" class="view-btn active" onclick="switchView({idx}, '{card_src}', this)">1:1 Card</button>
-                  <button type="button" class="view-btn" onclick="switchView({idx}, '{photo_src}', this)">Amazon Photo</button>
-                  <button type="button" class="view-btn" onclick="switchView({idx}, '{story_src}', this)">9:16 Story</button>
-                </div>
-              </div>
+              <a class="card-img-wrap" href="{html.escape(item['url'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">
+                <span class="discount-pill">{html.escape(discount_label)}</span>
+                <img id="preview-{idx}" src="{photo_src}" alt="{html.escape(item['title'])}" loading="lazy" />
+              </a>
               <div class="card-body">
-                <div class="meta">
-                  <span class="badge">{html.escape(item['badge'])}</span>
-                  <span class="cat">{html.escape(item['category'])}</span>
-                </div>
-                <h2>{html.escape(tagline)}</h2>
-                <p class="card-sub">{html.escape(item['title'])}</p>
                 <a class="cta" href="{html.escape(item['url'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">
                   {html.escape(item['cta'])} &rarr;
                 </a>
+                <p class="card-disc">#ad &middot; Amazon link</p>
 
-                <div class="share-box">
-                  <div class="share-label">Quick Post &amp; Download (Auto-clears in 24h):</div>
+                <details class="share-box">
+                  <summary class="share-label">Share &amp; Download Cards (WhatsApp / IG / FB / Pinterest)</summary>
+                  <div class="view-switch">
+                    <button type="button" class="view-btn active" onclick="switchView({idx}, '{photo_src}', this)">Amazon Photo</button>
+                    <button type="button" class="view-btn" onclick="switchView({idx}, '{card_src}', this)">1:1 Card</button>
+                    <button type="button" class="view-btn" onclick="switchView({idx}, '{story_src}', this)">9:16 Story</button>
+                  </div>
                   <div class="share-actions">
                     <button type="button" class="mini-btn" onclick="copyText(this)" data-copy="{html.escape(item['captions']['universal'])}">Copy Universal</button>
                     <a class="mini-btn wa" href="{html.escape(wa_href)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
@@ -471,13 +454,11 @@ def generate_html_page(enriched_items: list[dict]) -> None:
                     <button type="button" class="mini-btn" onclick="copyText(this)" data-copy="{html.escape(pin_text)}">Pinterest</button>
                   </div>
                   <div class="dl-actions">
-                    <a class="dl-link" href="{photo_src}" download="{html.escape(item['id'])}_amazon.jpg">⬇ Amazon Photo</a>
+                    <a class="dl-link" href="{photo_src}" download="{html.escape(item['id'])}_amazon.jpg">⬇ Photo</a>
                     <a class="dl-link" href="{card_src}" download="{html.escape(item['id'])}_1x1.png">⬇ 1:1 Post</a>
                     <a class="dl-link" href="{story_src}" download="{html.escape(item['id'])}_9x16_story.png">⬇ 9:16 Story/Pin</a>
                   </div>
-                </div>
-
-                <p class="card-disc">#ad &middot; Amazon link</p>
+                </details>
               </div>
             </article>
             """
@@ -572,23 +553,37 @@ def generate_html_page(enriched_items: list[dict]) -> None:
     }}
     .card-img-wrap {{
       position: relative;
-      background: #0b0f19;
+      display: block;
+      background: #ffffff;
+      padding: 18px;
+      text-decoration: none;
+    }}
+    .discount-pill {{
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
     }}
     .card-img-wrap img {{
       width: 100%;
       aspect-ratio: 1 / 1;
       object-fit: contain;
       display: block;
-      background: #0b0f19;
+      background: #ffffff;
     }}
     .view-switch {{
       display: flex;
       gap: 6px;
       justify-content: center;
-      padding: 8px;
-      background: #131c2e;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
     }}
     .view-btn {{
       background: transparent;
@@ -645,9 +640,16 @@ def generate_html_page(enriched_items: list[dict]) -> None:
       border-top: 1px solid var(--border);
     }}
     .share-label {{
-      font-size: 0.74rem;
+      font-size: 0.76rem;
       color: var(--muted);
-      margin-bottom: 8px;
+      cursor: pointer;
+      user-select: none;
+      text-align: center;
+      list-style: none;
+    }}
+    .share-box[open] .share-label {{
+      margin-bottom: 10px;
+      color: var(--accent);
     }}
     .share-actions {{
       display: grid;
@@ -861,7 +863,8 @@ def main() -> None:
                 "category": raw.get("category", "Featured"),
                 "highlight": raw.get("highlight", ""),
                 "badge": raw.get("badge", "Pick"),
-                "cta": raw.get("cta", "View on Amazon"),
+                "discount": raw.get("discount", ""),
+                "cta": raw.get("cta", "Check Discount on Amazon"),
                 "url": url,
                 "card_filename": card_filename,
                 "story_filename": story_filename,
