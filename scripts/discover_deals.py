@@ -2,16 +2,15 @@
 
 Strict Amazon Associates Compliance Rules:
 1. NO web scraping or headless browser extraction from Amazon pages (zero bot-detection risk).
-2. Filter & prioritize Amazon India's highest commission tiers (9% Kitchen/Home, 8% Fashion).
+2. Filter & prioritize Amazon India's highest commission tiers (9% Kitchen/Home, 8% Luggage/Fashion, 7% Beauty).
 3. Auto-construct compliant affiliate links with partner tag (ug0f7-21) and rel="nofollow sponsored".
-4. Track duplicates via data/posted_ids.json so items are never repeated.
+4. Track duplicates via data/posted_ids.json and expire active daily deals after 24 hours (1 day).
 """
 
 import argparse
 import json
 import os
-import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -22,6 +21,7 @@ DISCOVERED_FILE = DATA_DIR / "discovered_deals.json"
 
 PARTNER_TAG = os.getenv("AMAZON_PARTNER_TAG", "ug0f7-21").strip() or "ug0f7-21"
 MARKETPLACE = os.getenv("AMAZON_MARKETPLACE", "amazon.in").strip() or "amazon.in"
+RETENTION_HOURS = int(os.getenv("CARD_RETENTION_HOURS", "24") or "24")
 
 # Amazon India Official Standard Commission Rate Tiers
 COMMISSION_TIERS = {
@@ -35,8 +35,7 @@ COMMISSION_TIERS = {
     "Books": {"rate": 5.0, "tier": "Mid Tier", "label": "5% Commission"},
 }
 
-# Curated High-Velocity Bestseller Pool in 9% and 8% categories (Amazon India)
-# These represent verified top-demand consumer essentials with high conversion rates.
+# Verified High-Velocity Bestseller Pool (each ASIN & image verified HTTP 200 on amazon.in)
 CURATED_HIGH_DEMAND_POOL = [
     # --- Top Tier: Kitchen & Dining (9% Commission) ---
     {
@@ -62,6 +61,17 @@ CURATED_HIGH_DEMAND_POOL = [
         "cta": "View on Amazon",
     },
     {
+        "id": "prestige-iris-mixer-grinder",
+        "asin": "B0756K5DYZ",
+        "title": "Prestige Iris 750W Mixer Grinder (4 Jars)",
+        "tagline": "Heavy-Duty 750W Tough Grinding Made Easy ✨",
+        "category": "Kitchen & Dining",
+        "highlight": "750 Watt motor with 3 stainless steel jars + transparent juicer jar.",
+        "badge": "✨ 9% Kitchen Power",
+        "demand_score": 96,
+        "cta": "View on Amazon",
+    },
+    {
         "id": "instacuppa-milk-frother",
         "asin": "B0CR1NBCFR",
         "image_url": "https://m.media-amazon.com/images/I/51P-47RtavL.jpg",
@@ -74,14 +84,71 @@ CURATED_HIGH_DEMAND_POOL = [
         "cta": "Check Today's Price",
     },
     {
-        "id": "prestige-iris-mixer-grinder",
-        "asin": "B0756K5DYZ",
-        "title": "Prestige Iris 750W Mixer Grinder (4 Jars)",
-        "tagline": "Heavy-Duty 750W Tough Grinding Made Easy ✨",
+        "id": "pigeon-amaze-kettle",
+        "asin": "B07WMS7TWB",
+        "title": "Pigeon Amaze Plus Electric Kettle (1.5L)",
+        "tagline": "Boil Water, Tea & Noodles in Minutes ⚡",
         "category": "Kitchen & Dining",
-        "highlight": "750 Watt motor with 3 stainless steel jars + transparent juicer jar.",
-        "badge": "✨ 9% Kitchen Power",
+        "highlight": "1300W stainless steel electric kettle with auto shut-off safety.",
+        "badge": "🔥 9% Kitchen Staple",
         "demand_score": 96,
+        "cta": "Check Offer on Amazon",
+    },
+
+    # --- Top Tier: Home & Organization (9% Commission) ---
+    {
+        "id": "scotch-brite-spin-mop",
+        "asin": "B07LDKFM2Y",
+        "title": "Scotch-Brite 2-in-1 Twin Bucket Spin Mop",
+        "tagline": "Hands-Free 360 Floor Cleaning Made Effortless ✨",
+        "category": "Home & Organization",
+        "highlight": "Twin bucket spin wringer with microfiber refill and easy wheels.",
+        "badge": "✨ 9% Home Bestseller",
+        "demand_score": 97,
+        "cta": "View on Amazon",
+    },
+    {
+        "id": "solimo-storage-baskets",
+        "asin": "B07VD8NK86",
+        "title": "Solimo 4-Piece Woven Storage Basket Set",
+        "tagline": "Declutter Kitchen, Wardrobe & Study in Minutes 📦",
+        "category": "Home & Organization",
+        "highlight": "Durable BPA-free woven storage baskets in 4 multi-use sizes.",
+        "badge": "📦 9% Space Saver",
+        "demand_score": 92,
+        "cta": "Check Offer on Amazon",
+    },
+    {
+        "id": "solimo-underbed-organizer",
+        "asin": "B07FXRS6SY",
+        "title": "Solimo Large Foldable Underbed Clothes Organizer",
+        "tagline": "Store Sarees, Blankets & Winter Wear Dust-Free 🏡",
+        "category": "Home & Organization",
+        "highlight": "Breathable non-woven fabric with clear viewing window and zip.",
+        "badge": "🏡 9% Wardrobe Pick",
+        "demand_score": 91,
+        "cta": "View on Amazon",
+    },
+    {
+        "id": "kuber-multipurpose-basket",
+        "asin": "B08KMKDCDX",
+        "title": "Kuber Industries Stackable Storage Basket with Lid",
+        "tagline": "Neat Stackable Storage for Makeup & Pantry ✨",
+        "category": "Home & Organization",
+        "highlight": "Compact lidded organizer basket with ergonomic side handles.",
+        "badge": "✨ 9% Home Find",
+        "demand_score": 90,
+        "cta": "Check Today's Price",
+    },
+    {
+        "id": "kuber-laundry-basket",
+        "asin": "B08VJ98J9Y",
+        "title": "Kuber Industries 45L Foldable Laundry & Toy Basket",
+        "tagline": "Foldable 45L Kids & Laundry Organizer Basket 🧺",
+        "category": "Home & Organization",
+        "highlight": "Lightweight collapsible storage hamper with lid and carry handles.",
+        "badge": "🧺 9% Home Essential",
+        "demand_score": 89,
         "cta": "View on Amazon",
     },
 
@@ -94,7 +161,31 @@ CURATED_HIGH_DEMAND_POOL = [
         "category": "Luggage & Travel Bags",
         "highlight": "Spacious 3-compartment backpack with built-in hidden raincover.",
         "badge": "🎒 8% Travel Must-Have",
+        "demand_score": 95,
+        "cta": "Check Offer on Amazon",
+    },
+    {
+        "id": "american-tourister-valex-black",
+        "asin": "B0BTD4S4XF",
+        "title": "American Tourister Valex 28L Laptop Backpack (Black)",
+        "tagline": "Sleek 28L Daily Work & Campus Backpack 💼",
+        "category": "Luggage & Travel Bags",
+        "highlight": "Lightweight multi-compartment backpack fitting up to 17-inch laptops.",
+        "badge": "💼 8% Top Rated",
         "demand_score": 94,
+        "cta": "View on Amazon",
+    },
+
+    # --- Mid-High Tier: Beauty & Skincare (7% Commission) ---
+    {
+        "id": "minimalist-sunscreen-spf50",
+        "asin": "B09FPS9D5T",
+        "title": "Minimalist Multi-Vitamin SPF 50 PA++++ Sunscreen (50g)",
+        "tagline": "Zero White Cast Daily SPF 50 Skin Protection ☀️",
+        "category": "Beauty & Skincare",
+        "highlight": "Lightweight broad-spectrum sunscreen enriched with Vitamins A, B3, E & F.",
+        "badge": "☀️ 7% Skincare Hit",
+        "demand_score": 96,
         "cta": "Check Offer on Amazon",
     },
 ]
@@ -106,68 +197,102 @@ def build_affiliate_url(asin: str) -> str:
     return f"https://www.{MARKETPLACE}/dp/{asin_clean}?tag={PARTNER_TAG}"
 
 
-def discover_high_commission_deals(limit: int = 2) -> list[dict]:
+def _parse_iso(ts: str) -> datetime | None:
+    if not ts:
+        return None
+    try:
+        dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt
+    except Exception:
+        return None
+
+
+def prune_expired_products(products: list[dict], retention_hours: int = RETENTION_HOURS) -> list[dict]:
+    """Remove auto-discovered products older than retention_hours (1 day by default)."""
+    now = datetime.now(timezone.utc)
+    cutoff = now - timedelta(hours=retention_hours)
+    fresh = []
+    for item in products:
+        if str(item.get("id", "")).startswith("sample-"):
+            continue
+        if item.get("keep"):
+            fresh.append(item)
+            continue
+        added_at = _parse_iso(item.get("added_at", ""))
+        # Keep items added within the retention window (or legacy items without added_at if recent)
+        if added_at is None or added_at >= cutoff:
+            fresh.append(item)
+    return fresh
+
+
+def discover_high_commission_deals(limit: int = 4, active_ids: set[str] | None = None) -> list[dict]:
     """
-    Find top-demand, high-commission deals that have not yet been posted.
-    Ranks by:
-      1. Commission Rate (9% Kitchen/Home first, then 8% Fashion, then 7% Beauty)
-      2. Demand Score (Historical sales velocity)
+    Find top-demand, high-commission deals not posted yet.
+    Ranks by Commission Rate (9% -> 8% -> 7%) then Demand Score.
+    If the pool is exhausted, cycles older un-active items so automation never stalls.
     """
-    posted_ids = set()
+    posted_ids: set[str] = set()
     if POSTED_FILE.exists():
         try:
-            posted_ids = set(json.loads(POSTED_FILE.read_text(encoding="utf-8")))
+            data = json.loads(POSTED_FILE.read_text(encoding="utf-8"))
+            if isinstance(data, list):
+                posted_ids = set(data)
         except Exception:
             posted_ids = set()
 
-    # Also check what's already inside data/products.json
-    existing_product_ids = set()
-    if PRODUCTS_FILE.exists():
-        try:
-            existing = json.loads(PRODUCTS_FILE.read_text(encoding="utf-8"))
-            existing_product_ids = {x.get("id") for x in existing if isinstance(x, dict)}
-        except Exception:
-            pass
+    if active_ids is None:
+        active_ids = set()
+        if PRODUCTS_FILE.exists():
+            try:
+                existing = json.loads(PRODUCTS_FILE.read_text(encoding="utf-8"))
+                active_ids = {x.get("id") for x in existing if isinstance(x, dict)}
+            except Exception:
+                pass
 
-    candidates = []
-    for item in CURATED_HIGH_DEMAND_POOL:
-        item_id = item["id"]
-        # Skip if already posted or already in products.json
-        if item_id in posted_ids or item_id in existing_product_ids:
-            continue
+    def build_candidates(skip_ids: set[str]) -> list[dict]:
+        rows = []
+        for item in CURATED_HIGH_DEMAND_POOL:
+            if item["id"] in skip_ids:
+                continue
+            cat_info = COMMISSION_TIERS.get(item["category"], {"rate": 5.0, "label": "Standard"})
+            rows.append({
+                **item,
+                "commission_rate": cat_info["rate"],
+                "commission_label": cat_info["label"],
+                "tier": cat_info.get("tier", "Standard"),
+                "affiliate_url": build_affiliate_url(item["asin"]),
+            })
+        rows.sort(key=lambda x: (x["commission_rate"], x["demand_score"]), reverse=True)
+        return rows
 
-        cat_info = COMMISSION_TIERS.get(item["category"], {"rate": 5.0, "label": "Standard"})
-        rate = cat_info["rate"]
+    candidates = build_candidates(posted_ids | active_ids)
+    if not candidates:
+        # Pool cycle completed: reset posted_ids for inactive items so daily pipeline continues cleanly
+        candidates = build_candidates(active_ids)
+        if candidates and POSTED_FILE.exists():
+            POSTED_FILE.write_text(json.dumps(sorted(active_ids), indent=2) + "\n", encoding="utf-8")
 
-        candidates.append({
-            **item,
-            "commission_rate": rate,
-            "commission_label": cat_info["label"],
-            "tier": cat_info.get("tier", "Standard"),
-            "affiliate_url": build_affiliate_url(item["asin"]),
-        })
-
-    # Sort descending: Highest commission rate first, then highest demand score
-    candidates.sort(key=lambda x: (x["commission_rate"], x["demand_score"]), reverse=True)
-
-    selected = candidates[:limit]
-    return selected
+    return candidates[:limit]
 
 
 def save_discovered(deals: list[dict], apply_to_products: bool = False) -> None:
-    """Save discovered deals to data/discovered_deals.json and optionally append to products.json."""
+    """Save discovered deals report and optionally update data/products.json with 24h TTL."""
     DATA_DIR.mkdir(parents=True, exist_ok=True)
+    now_iso = datetime.now(timezone.utc).isoformat()
 
     output = {
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": now_iso,
         "marketplace": MARKETPLACE,
         "partner_tag": PARTNER_TAG,
+        "retention_hours": RETENTION_HOURS,
         "count": len(deals),
         "deals": deals,
     }
     DISCOVERED_FILE.write_text(json.dumps(output, indent=2), encoding="utf-8")
 
-    if apply_to_products and deals:
+    if apply_to_products:
         products = []
         if PRODUCTS_FILE.exists():
             try:
@@ -175,12 +300,14 @@ def save_discovered(deals: list[dict], apply_to_products: bool = False) -> None:
             except Exception:
                 products = []
 
-        # Remove sample placeholder items if present
-        cleaned_products = [p for p in products if not str(p.get("id", "")).startswith("sample-")]
+        fresh_products = prune_expired_products(products, RETENTION_HOURS)
+        existing_ids = {p.get("id") for p in fresh_products}
 
-        # Add new discovered items
+        added = 0
         for d in deals:
-            cleaned_products.append({
+            if d["id"] in existing_ids:
+                continue
+            fresh_products.append({
                 "id": d["id"],
                 "asin": d["asin"],
                 "affiliate_url": d["affiliate_url"],
@@ -191,39 +318,55 @@ def save_discovered(deals: list[dict], apply_to_products: bool = False) -> None:
                 "highlight": d["highlight"],
                 "badge": d["badge"],
                 "cta": d["cta"],
+                "added_at": now_iso,
             })
+            existing_ids.add(d["id"])
+            added += 1
 
-        PRODUCTS_FILE.write_text(json.dumps(cleaned_products, indent=2), encoding="utf-8")
-        print(f"Added {len(deals)} discovered deals to data/products.json.")
+        # Never leave storefront empty if all expired and no new ones added
+        if not fresh_products and products:
+            fresh_products = products[-4:]
+
+        PRODUCTS_FILE.write_text(json.dumps(fresh_products, indent=2), encoding="utf-8")
+        print(f"Updated data/products.json: {added} added, {len(fresh_products)} active (24h TTL).")
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description="Module 1: High-Demand & High-Commission Amazon Deal Discovery")
-    parser.add_argument("--limit", type=int, default=2, help="Number of deals to discover (default: 2)")
-    parser.add_argument("--apply", action="store_true", help="Automatically append discovered deals to data/products.json")
+    parser.add_argument("--limit", type=int, default=4, help="Number of deals to discover (default: 4)")
+    parser.add_argument("--apply", action="store_true", help="Prune >24h deals and append newly discovered deals")
     args = parser.parse_args()
 
     print("=================================================================")
     print(" Amazon High-Demand & High-Commission Discovery Engine (Module 1)")
     print(f" Target Marketplace: {MARKETPLACE} | Partner Tag: {PARTNER_TAG}")
-    print(" Zero-Scraping / 100% Policy-Compliant Mode")
+    print(f" Retention Window: {RETENTION_HOURS}h | Zero-Scraping Mode")
     print("=================================================================\n")
 
-    deals = discover_high_commission_deals(limit=args.limit)
+    active_ids: set[str] = set()
+    if PRODUCTS_FILE.exists():
+        try:
+            existing = json.loads(PRODUCTS_FILE.read_text(encoding="utf-8"))
+            fresh_existing = prune_expired_products(existing, RETENTION_HOURS)
+            active_ids = {x.get("id") for x in fresh_existing if isinstance(x, dict)}
+        except Exception:
+            pass
+
+    deals = discover_high_commission_deals(limit=args.limit, active_ids=active_ids)
 
     if not deals:
-        print("No new deals found (all current pool items have already been posted).")
+        print("No new deals found.")
+        if args.apply:
+            save_discovered([], apply_to_products=True)
         return
 
     print(f"Discovered {len(deals)} High-Commission Product(s):\n")
     for idx, d in enumerate(deals, start=1):
         print(f"[{idx}] {d['title']}")
         print(f"    - Category: {d['category']} ({d['commission_label']})")
-        print(f"    - ASIN: {d['asin']}")
-        print(f"    - Demand Score: {d['demand_score']}/100 | Badge: {d['badge']}")
-        print(f"    - Highlight: {d['highlight']}")
-        print(f"    - Affiliate Link: {d['affiliate_url']}")
-        print("")
+        print(f"    - ASIN: {d['asin']} | Demand: {d['demand_score']}/100")
+        print(f"    - Tagline: {d['tagline']}")
+        print(f"    - Affiliate Link: {d['affiliate_url']}\n")
 
     save_discovered(deals, apply_to_products=args.apply)
     print(f"Saved discovered deals report to: {DISCOVERED_FILE.relative_to(ROOT_DIR)}")

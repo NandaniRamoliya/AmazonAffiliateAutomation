@@ -35,8 +35,9 @@ jobs:
           AMAZON_MARKETPLACE: ${{ vars.AMAZON_MARKETPLACE || 'amazon.in' }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CARD_RETENTION_HOURS: "24"
         run: |
-          python scripts/discover_deals.py --limit 4 --apply
+          python scripts/discover_deals.py --limit 3 --apply
           python scripts/build_pipeline.py
 
       - name: Commit generated site, cards, and state

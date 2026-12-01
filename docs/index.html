@@ -31,9 +31,9 @@
       color: var(--muted);
     }
     header {
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 40px 20px 24px;
+      padding: 36px 20px 24px;
     }
     h1 { margin: 0 0 8px; font-size: 2rem; }
     .subtitle { color: var(--muted); margin: 0 0 20px; }
@@ -69,11 +69,11 @@
       min-width: 240px;
     }
     main {
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
       padding: 12px 20px 60px;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
       gap: 24px;
     }
     .card {
@@ -84,11 +84,40 @@
       display: flex;
       flex-direction: column;
     }
+    .card-img-wrap {
+      position: relative;
+      background: #0b0f19;
+    }
     .card-img-wrap img {
       width: 100%;
       aspect-ratio: 1 / 1;
-      object-fit: cover;
+      object-fit: contain;
       display: block;
+      background: #0b0f19;
+    }
+    .view-switch {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      padding: 8px;
+      background: #131c2e;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .view-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .view-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+      font-weight: 700;
     }
     .card-body {
       padding: 18px;
@@ -111,8 +140,8 @@
       border-radius: 999px;
     }
     .cat { color: var(--muted); }
-    h2 { margin: 0 0 8px; font-size: 1.15rem; }
-    .card-body p { color: #cbd5e1; font-size: 0.95rem; margin: 0 0 16px; flex: 1; }
+    h2 { margin: 0 0 6px; font-size: 1.15rem; }
+    .card-sub { color: #cbd5e1; font-size: 0.9rem; margin: 0 0 14px; flex: 1; }
     .cta {
       display: block;
       text-align: center;
@@ -124,10 +153,51 @@
       border-radius: 10px;
     }
     .cta:hover { background: var(--accent-dark); }
+    .share-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .share-label {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .share-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .mini-btn {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 8px;
+      font-size: 0.78rem;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .mini-btn:hover { border-color: var(--accent); }
+    .mini-btn.wa { color: #4ade80; border-color: #166534; }
+    .dl-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .dl-link {
+      color: var(--accent);
+      font-size: 0.74rem;
+      text-decoration: none;
+    }
+    .dl-link:hover { text-decoration: underline; }
     .card-disc {
       font-size: 0.75rem !important;
       color: var(--muted) !important;
-      margin: 8px 0 0 !important;
+      margin: 10px 0 0 !important;
       flex: 0 !important;
       text-align: center;
     }
@@ -138,6 +208,19 @@
       color: var(--muted);
       font-size: 0.85rem;
     }
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 999px;
+      display: none;
+      z-index: 99;
+    }
   </style>
 </head>
 <body>
@@ -146,7 +229,7 @@
   </div>
   <header>
     <h1>Curated Amazon Finds</h1>
-    <p class="subtitle">Hand-picked gear, deals, and essentials. Updated 2026-12-01 02:55 UTC.</p>
+    <p class="subtitle">Hand-picked daily deals &amp; essentials. Auto-refreshes every 24 hours. Updated 2026-12-01 12:21 UTC.</p>
     <div class="controls">
       <div class="filters">
         <button class="filter-btn active" data-category="all">All</button>
@@ -160,7 +243,12 @@
     
             <article class="card" data-category="Kitchen &amp; Dining" data-search="chop any veggie in 5 seconds ⚡ pigeon 3-blade mini chopper heavy-duty 3 stainless steel blades with pull-string mechanism.">
               <div class="card-img-wrap">
-                <img src="cards/pigeon-mini-chopper.png?v=1796093735" alt="Chop Any Veggie in 5 Seconds ⚡" loading="lazy" />
+                <img id="preview-0" src="cards/pigeon-mini-chopper.png?v=1796127708" alt="Chop Any Veggie in 5 Seconds ⚡" loading="lazy" />
+                <div class="view-switch">
+                  <button type="button" class="view-btn active" onclick="switchView(0, 'cards/pigeon-mini-chopper.png?v=1796127708', this)">1:1 Card</button>
+                  <button type="button" class="view-btn" onclick="switchView(0, 'cards/pigeon-mini-chopper_photo.jpg?v=1796127708', this)">Amazon Photo</button>
+                  <button type="button" class="view-btn" onclick="switchView(0, 'cards/pigeon-mini-chopper_story.png?v=1796127708', this)">9:16 Story</button>
+                </div>
               </div>
               <div class="card-body">
                 <div class="meta">
@@ -172,13 +260,52 @@
                 <a class="cta" href="https://www.amazon.in/dp/B01LWYDEQ7?tag=ug0f7-21" target="_blank" rel="nofollow sponsored noopener noreferrer">
                   Check Offer on Amazon &rarr;
                 </a>
+
+                <div class="share-box">
+                  <div class="share-label">Quick Post &amp; Download (Auto-clears in 24h):</div>
+                  <div class="share-actions">
+                    <button type="button" class="mini-btn" onclick="copyText(this)" data-copy="Chop Any Veggie in 5 Seconds ⚡
+Pigeon 3-Blade Mini Chopper
+
+Order on Amazon: https://www.amazon.in/dp/B01LWYDEQ7?tag=ug0f7-21
+
+#ad #KitchenDining | As an Amazon Associate I earn from qualifying purchases.">Copy Universal</button>
+                    <a class="mini-btn wa" href="https://wa.me/?text=%F0%9F%94%A5%20Chop%20Any%20Veggie%20in%205%20Seconds%20%E2%9A%A1%0APigeon%203-Blade%20Mini%20Chopper%0A%0A%F0%9F%91%89%20Check%20Deal%20on%20Amazon%3A%20https%3A//www.amazon.in/dp/B01LWYDEQ7%3Ftag%3Dug0f7-21%0A%23ad%20%7C%20As%20an%20Amazon%20Associate%20I%20earn%20from%20qualifying%20purchases." target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                    <button type="button" class="mini-btn" onclick="copyText(this)" data-copy="Chop Any Veggie in 5 Seconds ⚡
+Pigeon 3-Blade Mini Chopper
+
+Heavy-duty 3 stainless steel blades with pull-string mechanism.
+
+🔗 Tap the link in our Story or Bio to grab it on Amazon!
+Direct Link: https://www.amazon.in/dp/B01LWYDEQ7?tag=ug0f7-21
+
+#ad #AmazonFinds #AmazonIndia #KitchenDining #HomeFinds #TrendingDeals
+As an Amazon Associate I earn from qualifying purchases.">IG / FB</button>
+                    <button type="button" class="mini-btn" onclick="copyText(this)" data-copy="Chop Any Veggie in 5 Seconds - Pigeon 3-Blade Mini Chopper
+
+Chop Any Veggie in 5 Seconds ⚡ | Pigeon 3-Blade Mini Chopper. Heavy-duty 3 stainless steel blades with pull-string mechanism. #ad #AmazonIndia #AmazonFinds #KitchenDining | As an Amazon Associate I earn from qualifying purchases.
+
+Link: https://www.amazon.in/dp/B01LWYDEQ7?tag=ug0f7-21">Pinterest</button>
+                  </div>
+                  <div class="dl-actions">
+                    <a class="dl-link" href="cards/pigeon-mini-chopper_photo.jpg?v=1796127708" download="pigeon-mini-chopper_amazon.jpg">⬇ Amazon Photo</a>
+                    <a class="dl-link" href="cards/pigeon-mini-chopper.png?v=1796127708" download="pigeon-mini-chopper_1x1.png">⬇ 1:1 Post</a>
+                    <a class="dl-link" href="cards/pigeon-mini-chopper_story.png?v=1796127708" download="pigeon-mini-chopper_9x16_story.png">⬇ 9:16 Story/Pin</a>
+                  </div>
+                </div>
+
                 <p class="card-disc">#ad &middot; Amazon link</p>
               </div>
             </article>
             
             <article class="card" data-category="Kitchen &amp; Dining" data-search="keep drinks hot or cold for 24 hours 🔥 milton thermosteel insulated flask (750ml) vacuum insulated stainless steel flask with leakproof flip lid.">
               <div class="card-img-wrap">
-                <img src="cards/milton-thermosteel-flask.png?v=1796093735" alt="Keep Drinks Hot or Cold for 24 Hours 🔥" loading="lazy" />
+                <img id="preview-1" src="cards/milton-thermosteel-flask.png?v=1796127708" alt="Keep Drinks Hot or Cold for 24 Hours 🔥" loading="lazy" />
+                <div class="view-switch">
+                  <button type="button" class="view-btn active" onclick="switchView(1, 'cards/milton-thermosteel-flask.png?v=1796127708', this)">1:1 Card</button>
+                  <button type="button" class="view-btn" onclick="switchView(1, 'cards/milton-thermosteel-flask_photo.jpg?v=1796127708', this)">Amazon Photo</button>
+                  <button type="button" class="view-btn" onclick="switchView(1, 'cards/milton-thermosteel-flask_story.png?v=1796127708', this)">9:16 Story</button>
+                </div>
               </div>
               <div class="card-body">
                 <div class="meta">
@@ -190,13 +317,52 @@
                 <a class="cta" href="https://www.amazon.in/dp/B01MQX9WNB?tag=ug0f7-21" target="_blank" rel="nofollow sponsored noopener noreferrer">
                   View on Amazon &rarr;
                 </a>
+
+                <div class="share-box">
+                  <div class="share-label">Quick Post &amp; Download (Auto-clears in 24h):</div>
+                  <div class="share-actions">
+                    <button type="button" class="mini-btn" onclick="copyText(this)" data-copy="Keep Drinks Hot or Cold for 24 Hours 🔥
+Milton Thermosteel Insulated Flask (750ml)
+
+Order on Amazon: https://www.amazon.in/dp/B01MQX9WNB?tag=ug0f7-21
+
+#ad #KitchenDining | As an Amazon Associate I earn from qualifying purchases.">Copy Universal</button>
+                    <a class="mini-btn wa" href="https://wa.me/?text=%F0%9F%94%A5%20Keep%20Drinks%20Hot%20or%20Cold%20for%2024%20Hours%20%F0%9F%94%A5%0AMilton%20Thermosteel%20Insulated%20Flask%20%28750ml%29%0A%0A%F0%9F%91%89%20Check%20Deal%20on%20Amazon%3A%20https%3A//www.amazon.in/dp/B01MQX9WNB%3Ftag%3Dug0f7-21%0A%23ad%20%7C%20As%20an%20Amazon%20Associate%20I%20earn%20from%20qualifying%20purchases." target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                    <button type="button" class="mini-btn" onclick="copyText(this)" data-copy="Keep Drinks Hot or Cold for 24 Hours 🔥
+Milton Thermosteel Insulated Flask (750ml)
+
+Vacuum insulated stainless steel flask with leakproof flip lid.
+
+🔗 Tap the link in our Story or Bio to grab it on Amazon!
+Direct Link: https://www.amazon.in/dp/B01MQX9WNB?tag=ug0f7-21
+
+#ad #AmazonFinds #AmazonIndia #KitchenDining #HomeFinds #TrendingDeals
+As an Amazon Associate I earn from qualifying purchases.">IG / FB</button>
+                    <button type="button" class="mini-btn" onclick="copyText(this)" data-copy="Keep Drinks Hot or Cold for 24 Hours - Milton Thermosteel Insulated Flask (750ml)
+
+Keep Drinks Hot or Cold for 24 Hours 🔥 | Milton Thermosteel Insulated Flask (750ml). Vacuum insulated stainless steel flask with leakproof flip lid. #ad #AmazonIndia #AmazonFinds #KitchenDining | As an Amazon Associate I earn from qualifying purchases.
+
+Link: https://www.amazon.in/dp/B01MQX9WNB?tag=ug0f7-21">Pinterest</button>
+                  </div>
+                  <div class="dl-actions">
+                    <a class="dl-link" href="cards/milton-thermosteel-flask_photo.jpg?v=1796127708" download="milton-thermosteel-flask_amazon.jpg">⬇ Amazon Photo</a>
+                    <a class="dl-link" href="cards/milton-thermosteel-flask.png?v=1796127708" download="milton-thermosteel-flask_1x1.png">⬇ 1:1 Post</a>
+                    <a class="dl-link" href="cards/milton-thermosteel-flask_story.png?v=1796127708" download="milton-thermosteel-flask_9x16_story.png">⬇ 9:16 Story/Pin</a>
+                  </div>
+                </div>
+
                 <p class="card-disc">#ad &middot; Amazon link</p>
               </div>
             </article>
             
             <article class="card" data-category="Kitchen &amp; Dining" data-search="heavy-duty 750w tough grinding made easy ✨ prestige iris 750w mixer grinder (4 jars) 750 watt motor with 3 stainless steel jars + transparent juicer jar.">
               <div class="card-img-wrap">
-                <img src="cards/prestige-iris-mixer-grinder.png?v=1796093735" alt="Heavy-Duty 750W Tough Grinding Made Easy ✨" loading="lazy" />
+                <img id="preview-2" src="cards/prestige-iris-mixer-grinder.png?v=1796127708" alt="Heavy-Duty 750W Tough Grinding Made Easy ✨" loading="lazy" />
+                <div class="view-switch">
+                  <button type="button" class="view-btn active" onclick="switchView(2, 'cards/prestige-iris-mixer-grinder.png?v=1796127708', this)">1:1 Card</button>
+                  <button type="button" class="view-btn" onclick="switchView(2, 'cards/prestige-iris-mixer-grinder_photo.jpg?v=1796127708', this)">Amazon Photo</button>
+                  <button type="button" class="view-btn" onclick="switchView(2, 'cards/prestige-iris-mixer-grinder_story.png?v=1796127708', this)">9:16 Story</button>
+                </div>
               </div>
               <div class="card-body">
                 <div class="meta">
@@ -208,13 +374,52 @@
                 <a class="cta" href="https://www.amazon.in/dp/B0756K5DYZ?tag=ug0f7-21" target="_blank" rel="nofollow sponsored noopener noreferrer">
                   View on Amazon &rarr;
                 </a>
+
+                <div class="share-box">
+                  <div class="share-label">Quick Post &amp; Download (Auto-clears in 24h):</div>
+                  <div class="share-actions">
+                    <button type="button" class="mini-btn" onclick="copyText(this)" data-copy="Heavy-Duty 750W Tough Grinding Made Easy ✨
+Prestige Iris 750W Mixer Grinder (4 Jars)
+
+Order on Amazon: https://www.amazon.in/dp/B0756K5DYZ?tag=ug0f7-21
+
+#ad #KitchenDining | As an Amazon Associate I earn from qualifying purchases.">Copy Universal</button>
+                    <a class="mini-btn wa" href="https://wa.me/?text=%F0%9F%94%A5%20Heavy-Duty%20750W%20Tough%20Grinding%20Made%20Easy%20%E2%9C%A8%0APrestige%20Iris%20750W%20Mixer%20Grinder%20%284%20Jars%29%0A%0A%F0%9F%91%89%20Check%20Deal%20on%20Amazon%3A%20https%3A//www.amazon.in/dp/B0756K5DYZ%3Ftag%3Dug0f7-21%0A%23ad%20%7C%20As%20an%20Amazon%20Associate%20I%20earn%20from%20qualifying%20purchases." target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                    <button type="button" class="mini-btn" onclick="copyText(this)" data-copy="Heavy-Duty 750W Tough Grinding Made Easy ✨
+Prestige Iris 750W Mixer Grinder (4 Jars)
+
+750 Watt motor with 3 stainless steel jars + transparent juicer jar.
+
+🔗 Tap the link in our Story or Bio to grab it on Amazon!
+Direct Link: https://www.amazon.in/dp/B0756K5DYZ?tag=ug0f7-21
+
+#ad #AmazonFinds #AmazonIndia #KitchenDining #HomeFinds #TrendingDeals
+As an Amazon Associate I earn from qualifying purchases.">IG / FB</button>
+                    <button type="button" class="mini-btn" onclick="copyText(this)" data-copy="Heavy-Duty 750W Tough Grinding Made Easy - Prestige Iris 750W Mixer Grinder (4 Jars)
+
+Heavy-Duty 750W Tough Grinding Made Easy ✨ | Prestige Iris 750W Mixer Grinder (4 Jars). 750 Watt motor with 3 stainless steel jars + transparent juicer jar. #ad #AmazonIndia #AmazonFinds #KitchenDining | As an Amazon Associate I earn from qualifying purchases.
+
+Link: https://www.amazon.in/dp/B0756K5DYZ?tag=ug0f7-21">Pinterest</button>
+                  </div>
+                  <div class="dl-actions">
+                    <a class="dl-link" href="cards/prestige-iris-mixer-grinder_photo.jpg?v=1796127708" download="prestige-iris-mixer-grinder_amazon.jpg">⬇ Amazon Photo</a>
+                    <a class="dl-link" href="cards/prestige-iris-mixer-grinder.png?v=1796127708" download="prestige-iris-mixer-grinder_1x1.png">⬇ 1:1 Post</a>
+                    <a class="dl-link" href="cards/prestige-iris-mixer-grinder_story.png?v=1796127708" download="prestige-iris-mixer-grinder_9x16_story.png">⬇ 9:16 Story/Pin</a>
+                  </div>
+                </div>
+
                 <p class="card-disc">#ad &middot; Amazon link</p>
               </div>
             </article>
             
             <article class="card" data-category="Kitchen &amp; Dining" data-search="cafe-style velvet foam in 15 seconds ☕ instacuppa electric milk frother &amp; mixer rechargeable high-speed handheld coffee and matcha foamer.">
               <div class="card-img-wrap">
-                <img src="cards/instacuppa-milk-frother.png?v=1796093735" alt="Cafe-Style Velvet Foam in 15 Seconds ☕" loading="lazy" />
+                <img id="preview-3" src="cards/instacuppa-milk-frother.png?v=1796127708" alt="Cafe-Style Velvet Foam in 15 Seconds ☕" loading="lazy" />
+                <div class="view-switch">
+                  <button type="button" class="view-btn active" onclick="switchView(3, 'cards/instacuppa-milk-frother.png?v=1796127708', this)">1:1 Card</button>
+                  <button type="button" class="view-btn" onclick="switchView(3, 'cards/instacuppa-milk-frother_photo.jpg?v=1796127708', this)">Amazon Photo</button>
+                  <button type="button" class="view-btn" onclick="switchView(3, 'cards/instacuppa-milk-frother_story.png?v=1796127708', this)">9:16 Story</button>
+                </div>
               </div>
               <div class="card-body">
                 <div class="meta">
@@ -226,13 +431,52 @@
                 <a class="cta" href="https://www.amazon.in/dp/B0CR1NBCFR?tag=ug0f7-21" target="_blank" rel="nofollow sponsored noopener noreferrer">
                   Check Today&#x27;s Price &rarr;
                 </a>
+
+                <div class="share-box">
+                  <div class="share-label">Quick Post &amp; Download (Auto-clears in 24h):</div>
+                  <div class="share-actions">
+                    <button type="button" class="mini-btn" onclick="copyText(this)" data-copy="Cafe-Style Velvet Foam in 15 Seconds ☕
+InstaCuppa Electric Milk Frother &amp; Mixer
+
+Order on Amazon: https://www.amazon.in/dp/B0CR1NBCFR?tag=ug0f7-21
+
+#ad #KitchenDining | As an Amazon Associate I earn from qualifying purchases.">Copy Universal</button>
+                    <a class="mini-btn wa" href="https://wa.me/?text=%F0%9F%94%A5%20Cafe-Style%20Velvet%20Foam%20in%2015%20Seconds%20%E2%98%95%0AInstaCuppa%20Electric%20Milk%20Frother%20%26%20Mixer%0A%0A%F0%9F%91%89%20Check%20Deal%20on%20Amazon%3A%20https%3A//www.amazon.in/dp/B0CR1NBCFR%3Ftag%3Dug0f7-21%0A%23ad%20%7C%20As%20an%20Amazon%20Associate%20I%20earn%20from%20qualifying%20purchases." target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                    <button type="button" class="mini-btn" onclick="copyText(this)" data-copy="Cafe-Style Velvet Foam in 15 Seconds ☕
+InstaCuppa Electric Milk Frother &amp; Mixer
+
+Rechargeable high-speed handheld coffee and matcha foamer.
+
+🔗 Tap the link in our Story or Bio to grab it on Amazon!
+Direct Link: https://www.amazon.in/dp/B0CR1NBCFR?tag=ug0f7-21
+
+#ad #AmazonFinds #AmazonIndia #KitchenDining #HomeFinds #TrendingDeals
+As an Amazon Associate I earn from qualifying purchases.">IG / FB</button>
+                    <button type="button" class="mini-btn" onclick="copyText(this)" data-copy="Cafe-Style Velvet Foam in 15 Seconds - InstaCuppa Electric Milk Frother &amp; Mixer
+
+Cafe-Style Velvet Foam in 15 Seconds ☕ | InstaCuppa Electric Milk Frother &amp; Mixer. Rechargeable high-speed handheld coffee and matcha foamer. #ad #AmazonIndia #AmazonFinds #KitchenDining | As an Amazon Associate I earn from qualifying purchases.
+
+Link: https://www.amazon.in/dp/B0CR1NBCFR?tag=ug0f7-21">Pinterest</button>
+                  </div>
+                  <div class="dl-actions">
+                    <a class="dl-link" href="cards/instacuppa-milk-frother_photo.jpg?v=1796127708" download="instacuppa-milk-frother_amazon.jpg">⬇ Amazon Photo</a>
+                    <a class="dl-link" href="cards/instacuppa-milk-frother.png?v=1796127708" download="instacuppa-milk-frother_1x1.png">⬇ 1:1 Post</a>
+                    <a class="dl-link" href="cards/instacuppa-milk-frother_story.png?v=1796127708" download="instacuppa-milk-frother_9x16_story.png">⬇ 9:16 Story/Pin</a>
+                  </div>
+                </div>
+
                 <p class="card-disc">#ad &middot; Amazon link</p>
               </div>
             </article>
             
             <article class="card" data-category="Luggage &amp; Travel Bags" data-search="water-resistant 30l everyday college &amp; office bag 🎒 safari omega 30l rainproof laptop backpack spacious 3-compartment backpack with built-in hidden raincover.">
               <div class="card-img-wrap">
-                <img src="cards/safari-omega-laptop-backpack.png?v=1796093735" alt="Water-Resistant 30L Everyday College &amp; Office Bag 🎒" loading="lazy" />
+                <img id="preview-4" src="cards/safari-omega-laptop-backpack.png?v=1796127708" alt="Water-Resistant 30L Everyday College &amp; Office Bag 🎒" loading="lazy" />
+                <div class="view-switch">
+                  <button type="button" class="view-btn active" onclick="switchView(4, 'cards/safari-omega-laptop-backpack.png?v=1796127708', this)">1:1 Card</button>
+                  <button type="button" class="view-btn" onclick="switchView(4, 'cards/safari-omega-laptop-backpack_photo.jpg?v=1796127708', this)">Amazon Photo</button>
+                  <button type="button" class="view-btn" onclick="switchView(4, 'cards/safari-omega-laptop-backpack_story.png?v=1796127708', this)">9:16 Story</button>
+                </div>
               </div>
               <div class="card-body">
                 <div class="meta">
@@ -244,6 +488,40 @@
                 <a class="cta" href="https://www.amazon.in/dp/B097JJ2CK6?tag=ug0f7-21" target="_blank" rel="nofollow sponsored noopener noreferrer">
                   Check Offer on Amazon &rarr;
                 </a>
+
+                <div class="share-box">
+                  <div class="share-label">Quick Post &amp; Download (Auto-clears in 24h):</div>
+                  <div class="share-actions">
+                    <button type="button" class="mini-btn" onclick="copyText(this)" data-copy="Water-Resistant 30L Everyday College &amp; Office Bag 🎒
+Safari Omega 30L Rainproof Laptop Backpack
+
+Order on Amazon: https://www.amazon.in/dp/B097JJ2CK6?tag=ug0f7-21
+
+#ad #LuggageTravelBags | As an Amazon Associate I earn from qualifying purchases.">Copy Universal</button>
+                    <a class="mini-btn wa" href="https://wa.me/?text=%F0%9F%94%A5%20Water-Resistant%2030L%20Everyday%20College%20%26%20Office%20Bag%20%F0%9F%8E%92%0ASafari%20Omega%2030L%20Rainproof%20Laptop%20Backpack%0A%0A%F0%9F%91%89%20Check%20Deal%20on%20Amazon%3A%20https%3A//www.amazon.in/dp/B097JJ2CK6%3Ftag%3Dug0f7-21%0A%23ad%20%7C%20As%20an%20Amazon%20Associate%20I%20earn%20from%20qualifying%20purchases." target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                    <button type="button" class="mini-btn" onclick="copyText(this)" data-copy="Water-Resistant 30L Everyday College &amp; Office Bag 🎒
+Safari Omega 30L Rainproof Laptop Backpack
+
+Spacious 3-compartment backpack with built-in hidden raincover.
+
+🔗 Tap the link in our Story or Bio to grab it on Amazon!
+Direct Link: https://www.amazon.in/dp/B097JJ2CK6?tag=ug0f7-21
+
+#ad #AmazonFinds #AmazonIndia #LuggageTravelBags #HomeFinds #TrendingDeals
+As an Amazon Associate I earn from qualifying purchases.">IG / FB</button>
+                    <button type="button" class="mini-btn" onclick="copyText(this)" data-copy="Water-Resistant 30L Everyday College &amp; Office Bag - Safari Omega 30L Rainproof Laptop Backpack
+
+Water-Resistant 30L Everyday College &amp; Office Bag 🎒 | Safari Omega 30L Rainproof Laptop Backpack. Spacious 3-compartment backpack with built-in hidden raincover. #ad #AmazonIndia #AmazonFinds #LuggageTravelBags | As an Amazon Associate I earn from qualifying purchases.
+
+Link: https://www.amazon.in/dp/B097JJ2CK6?tag=ug0f7-21">Pinterest</button>
+                  </div>
+                  <div class="dl-actions">
+                    <a class="dl-link" href="cards/safari-omega-laptop-backpack_photo.jpg?v=1796127708" download="safari-omega-laptop-backpack_amazon.jpg">⬇ Amazon Photo</a>
+                    <a class="dl-link" href="cards/safari-omega-laptop-backpack.png?v=1796127708" download="safari-omega-laptop-backpack_1x1.png">⬇ 1:1 Post</a>
+                    <a class="dl-link" href="cards/safari-omega-laptop-backpack_story.png?v=1796127708" download="safari-omega-laptop-backpack_9x16_story.png">⬇ 9:16 Story/Pin</a>
+                  </div>
+                </div>
+
                 <p class="card-disc">#ad &middot; Amazon link</p>
               </div>
             </article>
@@ -252,6 +530,7 @@
   <footer>
     As an Amazon Associate I earn from qualifying purchases. All links go directly to Amazon.
   </footer>
+  <div id="toast">Copied caption!</div>
   <script>
     const buttons = document.querySelectorAll('.filter-btn');
     const searchInput = document.getElementById('search');
@@ -276,6 +555,21 @@
       });
     });
     searchInput.addEventListener('input', filterCards);
+
+    function switchView(idx, src, btn) {
+      document.getElementById('preview-' + idx).src = src;
+      btn.parentElement.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function copyText(btn) {
+      const txt = btn.dataset.copy;
+      navigator.clipboard.writeText(txt).then(() => {
+        const toast = document.getElementById('toast');
+        toast.style.display = 'block';
+        setTimeout(() => { toast.style.display = 'none'; }, 1800);
+      });
+    }
   </script>
 </body>
 </html>

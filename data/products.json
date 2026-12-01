@@ -4,33 +4,36 @@
     "asin": "B01LWYDEQ7",
     "affiliate_url": "https://www.amazon.in/dp/B01LWYDEQ7?tag=ug0f7-21",
     "title": "Pigeon 3-Blade Mini Chopper",
-    "tagline": "Chop Any Veggie in 5 Seconds ⚡",
+    "tagline": "Chop Any Veggie in 5 Seconds \u26a1",
     "category": "Kitchen & Dining",
     "highlight": "Heavy-duty 3 stainless steel blades with pull-string mechanism.",
-    "badge": "🔥 9% Bestseller",
-    "cta": "Check Offer on Amazon"
+    "badge": "\ud83d\udd25 9% Bestseller",
+    "cta": "Check Offer on Amazon",
+    "added_at": "2026-12-01T12:20:46.470457+00:00"
   },
   {
     "id": "milton-thermosteel-flask",
     "asin": "B01MQX9WNB",
     "affiliate_url": "https://www.amazon.in/dp/B01MQX9WNB?tag=ug0f7-21",
     "title": "Milton Thermosteel Insulated Flask (750ml)",
-    "tagline": "Keep Drinks Hot or Cold for 24 Hours 🔥",
+    "tagline": "Keep Drinks Hot or Cold for 24 Hours \ud83d\udd25",
     "category": "Kitchen & Dining",
     "highlight": "Vacuum insulated stainless steel flask with leakproof flip lid.",
-    "badge": "⚡ 9% Top Brand",
-    "cta": "View on Amazon"
+    "badge": "\u26a1 9% Top Brand",
+    "cta": "View on Amazon",
+    "added_at": "2026-12-01T12:20:46.470457+00:00"
   },
   {
     "id": "prestige-iris-mixer-grinder",
     "asin": "B0756K5DYZ",
     "affiliate_url": "https://www.amazon.in/dp/B0756K5DYZ?tag=ug0f7-21",
     "title": "Prestige Iris 750W Mixer Grinder (4 Jars)",
-    "tagline": "Heavy-Duty 750W Tough Grinding Made Easy ✨",
+    "tagline": "Heavy-Duty 750W Tough Grinding Made Easy \u2728",
     "category": "Kitchen & Dining",
     "highlight": "750 Watt motor with 3 stainless steel jars + transparent juicer jar.",
-    "badge": "✨ 9% Kitchen Power",
-    "cta": "View on Amazon"
+    "badge": "\u2728 9% Kitchen Power",
+    "cta": "View on Amazon",
+    "added_at": "2026-12-01T12:20:46.470457+00:00"
   },
   {
     "id": "instacuppa-milk-frother",
@@ -38,21 +41,23 @@
     "affiliate_url": "https://www.amazon.in/dp/B0CR1NBCFR?tag=ug0f7-21",
     "image_url": "https://m.media-amazon.com/images/I/51P-47RtavL.jpg",
     "title": "InstaCuppa Electric Milk Frother & Mixer",
-    "tagline": "Cafe-Style Velvet Foam in 15 Seconds ☕",
+    "tagline": "Cafe-Style Velvet Foam in 15 Seconds \u2615",
     "category": "Kitchen & Dining",
     "highlight": "Rechargeable high-speed handheld coffee and matcha foamer.",
-    "badge": "☕ 9% Coffee Find",
-    "cta": "Check Today's Price"
+    "badge": "\u2615 9% Coffee Find",
+    "cta": "Check Today's Price",
+    "added_at": "2026-12-01T12:20:46.470457+00:00"
   },
   {
     "id": "safari-omega-laptop-backpack",
     "asin": "B097JJ2CK6",
     "affiliate_url": "https://www.amazon.in/dp/B097JJ2CK6?tag=ug0f7-21",
     "title": "Safari Omega 30L Rainproof Laptop Backpack",
-    "tagline": "Water-Resistant 30L Everyday College & Office Bag 🎒",
+    "tagline": "Water-Resistant 30L Everyday College & Office Bag \ud83c\udf92",
     "category": "Luggage & Travel Bags",
     "highlight": "Spacious 3-compartment backpack with built-in hidden raincover.",
-    "badge": "🎒 8% Travel Must-Have",
-    "cta": "Check Offer on Amazon"
+    "badge": "\ud83c\udf92 8% Travel Must-Have",
+    "cta": "Check Offer on Amazon",
+    "added_at": "2026-12-01T12:20:46.470457+00:00"
   }
 ]

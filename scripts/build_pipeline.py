@@ -4,7 +4,7 @@ import json
 import os
 import re
 import textwrap
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 
@@ -14,6 +14,7 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_FILE = ROOT_DIR / "data" / "products.json"
 POSTED_FILE = ROOT_DIR / "data" / "posted_ids.json"
+CARD_META_FILE = ROOT_DIR / "data" / "card_meta.json"
 DOCS_DIR = ROOT_DIR / "docs"
 CARDS_DIR = DOCS_DIR / "cards"
 
@@ -21,6 +22,7 @@ PARTNER_TAG = os.getenv("AMAZON_PARTNER_TAG", "ug0f7-21").strip() or "ug0f7-21"
 MARKETPLACE = os.getenv("AMAZON_MARKETPLACE", "amazon.in").strip() or "amazon.in"
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "").strip()
+CARD_RETENTION_HOURS = int(os.getenv("CARD_RETENTION_HOURS", "24") or "24")
 
 DISCLOSURE_TEXT = "As an Amazon Associate I earn from qualifying purchases."
 
@@ -50,6 +52,12 @@ def load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFo
             except Exception:
                 continue
     return ImageFont.load_default()
+
+
+def strip_emojis_for_pil(text: str) -> str:
+    """Remove non-ASCII/emoji characters that standard TTF fonts render as empty boxes."""
+    cleaned = re.sub(r"[^\x20-\x7E]", "", text or "")
+    return re.sub(r"\s+", " ", cleaned).strip()
 
 
 def build_affiliate_url(item: dict) -> str:
@@ -82,8 +90,8 @@ def slugify(text: str) -> str:
     return re.sub(r"[^a-zA-Z0-9_-]+", "-", text).strip("-").lower() or "item"
 
 
-def fetch_product_image(item: dict) -> Image.Image | None:
-    """Fetch official product photo from custom image_url or Amazon CDN without scraping."""
+def fetch_product_image(item: dict) -> tuple[Image.Image | None, bytes | None]:
+    """Fetch exact official Amazon product photo from image_url or Amazon CDN without scraping."""
     candidate_urls = []
     custom_url = (item.get("image_url") or "").strip()
     if custom_url:
@@ -92,6 +100,7 @@ def fetch_product_image(item: dict) -> Image.Image | None:
     asin = (item.get("asin") or "").strip().upper()
     if asin:
         candidate_urls.extend([
+            f"https://images-eu.ssl-images-amazon.com/images/P/{asin}.01._SCLZZZZZZZ_SX800_.jpg",
             f"https://images-eu.ssl-images-amazon.com/images/P/{asin}.01._SCLZZZZZZZ_SX600_.jpg",
             f"https://images-na.ssl-images-amazon.com/images/P/{asin}.01._SCLZZZZZZZ_SX600_.jpg",
             f"https://m.media-amazon.com/images/P/{asin}.01._SCLZZZZZZZ_SX600_.jpg",
@@ -100,104 +109,317 @@ def fetch_product_image(item: dict) -> Image.Image | None:
     headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
     for url in candidate_urls:
         try:
-            resp = requests.get(url, headers=headers, timeout=8)
-            # Amazon returns a 43-byte transparent gif if not found; we check len > 1000
+            resp = requests.get(url, headers=headers, timeout=10)
             if resp.ok and len(resp.content) > 1000 and "image" in resp.headers.get("content-type", ""):
-                return Image.open(io.BytesIO(resp.content)).convert("RGBA")
+                img = Image.open(io.BytesIO(resp.content)).convert("RGBA")
+                return img, resp.content
         except Exception:
             continue
-    return None
+    return None, None
 
 
-def generate_deal_card(item: dict, url: str, out_path: Path) -> None:
-    """Render a clean, high-converting 1080x1080 card with real photo and 1 solid tagline."""
-    width, height = 1080, 1080
+def _draw_centered_text(
+    draw: ImageDraw.ImageDraw,
+    box: tuple[int, int, int, int],
+    text: str,
+    font: ImageFont.FreeTypeFont | ImageFont.ImageFont,
+    fill: str,
+) -> None:
+    x1, y1, x2, y2 = box
+    bbox = draw.textbbox((0, 0), text, font=font)
+    tw = bbox[2] - bbox[0]
+    th = bbox[3] - bbox[1]
+    tx = x1 + ((x2 - x1) - tw) // 2 - bbox[0]
+    ty = y1 + ((y2 - y1) - th) // 2 - bbox[1]
+    draw.text((tx, ty), text, font=font, fill=fill)
+
+
+def _paste_product_photo(
+    canvas: Image.Image,
+    draw: ImageDraw.ImageDraw,
+    prod_img: Image.Image | None,
+    box: tuple[int, int, int, int],
+    pad: int = 36,
+) -> None:
+    x1, y1, x2, y2 = box
+    draw.rounded_rectangle(
+        [(x1, y1), (x2, y2)],
+        radius=28,
+        fill="#FFFFFF",
+        outline="#E2E8F0",
+        width=2,
+    )
+    if prod_img:
+        max_w = (x2 - x1) - pad * 2
+        max_h = (y2 - y1) - pad * 2
+        copy_img = prod_img.copy()
+        copy_img.thumbnail((max_w, max_h), Image.Resampling.LANCZOS)
+        img_x = x1 + ((x2 - x1) - copy_img.width) // 2
+        img_y = y1 + ((y2 - y1) - copy_img.height) // 2
+        canvas.paste(copy_img, (img_x, img_y), copy_img)
+    else:
+        _draw_centered_text(draw, box, "Photo Available on Amazon", load_font(30), "#64748B")
+
+
+def render_deal_card(
+    item: dict,
+    prod_img: Image.Image | None,
+    out_path: Path,
+    vertical: bool = False,
+) -> None:
+    """
+    Render universal clean deal cards featuring the exact Amazon product photo + 1 solid tagline.
+    - vertical=False -> 1080x1080 (Telegram, Facebook, Instagram Feed, Website)
+    - vertical=True  -> 1080x1920 (WhatsApp Status, Instagram Stories, Pinterest Pins)
+    """
+    width = 1080
+    height = 1920 if vertical else 1080
     img = Image.new("RGB", (width, height), "#0B0F19")
     draw = ImageDraw.Draw(img)
 
-    # Outer container
+    margin = 44
     draw.rounded_rectangle(
-        [(40, 40), (width - 40, height - 40)],
-        radius=32,
+        [(margin, margin), (width - margin, height - margin)],
+        radius=36,
         fill="#0F172A",
         outline="#1E293B",
         width=3,
     )
 
-    font_badge = load_font(24, bold=True)
-    font_cat = load_font(24, bold=False)
-    font_tagline = load_font(44, bold=True)
-    font_sub = load_font(26, bold=False)
-    font_cta = load_font(32, bold=True)
-    font_disc = load_font(22, bold=False)
+    badge_text = (strip_emojis_for_pil(item.get("badge") or "TOP PICK") or "TOP PICK").upper()
+    category_text = (strip_emojis_for_pil(item.get("category") or "AMAZON FIND") or "AMAZON FIND").upper()
+    tagline = strip_emojis_for_pil(item.get("tagline") or item.get("title", "Amazon Find"))
+    title = strip_emojis_for_pil(item.get("title", ""))
+    cta_text = strip_emojis_for_pil(item.get("cta") or "Check Offer on Amazon")
 
-    # 1. Badge & Category
-    raw_badge = item.get("badge") or "TOP PICK"
-    clean_badge = re.sub(r"[^\w\s%★-]", "", raw_badge).strip() or "BESTSELLER"
-    category = (item.get("category") or "AMAZON FIND").upper()
+    pad_x = 84
+    font_badge = load_font(24 if not vertical else 28, bold=True)
+    font_cat = load_font(22 if not vertical else 26, bold=False)
+    font_tagline = load_font(44 if not vertical else 56, bold=True)
+    font_sub = load_font(26 if not vertical else 30, bold=False)
+    font_cta = load_font(32 if not vertical else 38, bold=True)
+    font_disc = load_font(21 if not vertical else 24, bold=False)
 
-    badge_w = 260
-    draw.rounded_rectangle([(80, 72), (80 + badge_w, 122)], radius=20, fill="#F59E0B")
-    draw.text((104, 84), clean_badge[:20], font=font_badge, fill="#0F172A")
-    draw.text((80 + badge_w + 24, 84), category[:30], font=font_cat, fill="#94A3B8")
+    # Top Badge Pill + Category
+    badge_y = 78 if not vertical else 104
+    badge_h = 48 if not vertical else 58
+    badge_bbox = draw.textbbox((0, 0), badge_text[:22], font=font_badge)
+    badge_w = (badge_bbox[2] - badge_bbox[0]) + 44
+    draw.rounded_rectangle([(pad_x, badge_y), (pad_x + badge_w, badge_y + badge_h)], radius=24, fill="#F59E0B")
+    _draw_centered_text(draw, (pad_x, badge_y, pad_x + badge_w, badge_y + badge_h), badge_text[:22], font_badge, "#0F172A")
+    draw.text((pad_x + badge_w + 22, badge_y + (badge_h - 28) // 2), category_text[:26], font=font_cat, fill="#94A3B8")
 
-    # 2. 1 Solid Tagline
-    tagline = item.get("tagline") or item.get("title", "Amazon Find")
-    tagline_lines = textwrap.wrap(tagline, width=32)[:2]
-    y_tag = 144
+    # 1 Solid Tagline
+    wrap_width = 33 if not vertical else 26
+    tagline_lines = textwrap.wrap(tagline, width=wrap_width)[:2]
+    y_cursor = (badge_y + badge_h + 24) if not vertical else (badge_y + badge_h + 44)
+    line_step = 54 if not vertical else 68
     for line in tagline_lines:
-        draw.text((80, y_tag), line, font=font_tagline, fill="#F8FAFC")
-        y_tag += 54
+        draw.text((pad_x, y_cursor), line, font=font_tagline, fill="#F8FAFC")
+        y_cursor += line_step
 
-    # 3. Clean White Product Showcase Box
-    box_top = max(y_tag + 16, 230)
-    box_bottom = 815
-    draw.rounded_rectangle(
-        [(80, box_top), (width - 80, box_bottom)],
-        radius=24,
-        fill="#FFFFFF",
-        outline="#E2E8F0",
-        width=2,
-    )
-
-    # Place real product photo inside showcase box
-    prod_img = fetch_product_image(item)
-    if prod_img:
-        max_w = (width - 160) - 60
-        max_h = (box_bottom - box_top) - 60
-        prod_img.thumbnail((max_w, max_h), Image.Resampling.LANCZOS)
-        img_x = 80 + ((width - 160) - prod_img.width) // 2
-        img_y = box_top + ((box_bottom - box_top) - prod_img.height) // 2
-        img.paste(prod_img, (img_x, img_y), prod_img)
+    # Product Photo Showcase Box (exact Amazon photo)
+    if not vertical:
+        box_top = max(y_cursor + 18, 250)
+        box_bottom = 825
+        _paste_product_photo(img, draw, prod_img, (pad_x, box_top, width - pad_x, box_bottom), pad=28)
+        cta_top, cta_bottom = 852, 932
+        disc_y = 972
     else:
-        draw.text((width // 2 - 140, (box_top + box_bottom) // 2 - 20), "Photo on Amazon", font=font_sub, fill="#64748B")
+        box_top = max(y_cursor + 36, 360)
+        box_bottom = box_top + 920
+        _paste_product_photo(img, draw, prod_img, (pad_x, box_top, width - pad_x, box_bottom), pad=42)
 
-    # 4. CTA Button
-    cta_text = item.get("cta") or "Check Offer on Amazon"
-    cta_top = 845
-    cta_bottom = 925
-    draw.rounded_rectangle([(80, cta_top), (width - 80, cta_bottom)], radius=20, fill="#F59E0B")
-    draw.text((120, cta_top + 24), f"{cta_text[:36]}  ->", font=font_cta, fill="#0F172A")
+        # Product Title Sub-line for vertical story/pin
+        title_lines = textwrap.wrap(title, width=42)[:2]
+        ty = box_bottom + 42
+        for tline in title_lines:
+            _draw_centered_text(draw, (pad_x, ty, width - pad_x, ty + 38), tline, font_sub, "#CBD5E1")
+            ty += 42
 
-    # 5. Mandatory Disclosure Footer
-    draw.text((80, 966), f"#ad  |  {DISCLOSURE_TEXT}", font=font_disc, fill="#94A3B8")
+        cta_top, cta_bottom = 1520, 1630
+        # Leave clean breathing space below CTA for Instagram/WhatsApp Link Sticker
+        disc_y = 1805
+
+    # CTA Button
+    draw.rounded_rectangle([(pad_x, cta_top), (width - pad_x, cta_bottom)], radius=22, fill="#F59E0B")
+    _draw_centered_text(draw, (pad_x, cta_top, width - pad_x, cta_bottom), f"{cta_text[:34]}  ->", font_cta, "#0F172A")
+
+    # Mandatory Amazon Associates Disclosure Footer
+    _draw_centered_text(
+        draw,
+        (pad_x, disc_y, width - pad_x, disc_y + 34),
+        f"#ad  |  {DISCLOSURE_TEXT}",
+        font_disc,
+        "#94A3B8",
+    )
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     img.save(out_path, format="PNG", optimize=True)
 
 
-def build_caption(item: dict, url: str) -> str:
-    tagline = item.get("tagline") or item.get("title", "Amazon Find")
-    title = item.get("title", "")
-    lines = [
-        f"{tagline}",
-        f"{title}",
+def build_multiplatform_captions(item: dict, url: str) -> dict:
+    """Generate both universal and tailored social captions for every target platform."""
+    tagline = (item.get("tagline") or item.get("title") or "Amazon Find").strip()
+    title = (item.get("title") or "").strip()
+    highlight = (item.get("highlight") or "").strip()
+    category = (item.get("category") or "AmazonFinds").strip()
+    cat_tag = re.sub(r"[^a-zA-Z0-9]", "", category) or "AmazonFinds"
+
+    universal = "\n".join([
+        tagline,
+        title,
         "",
         f"Order on Amazon: {url}",
         "",
+        f"#ad #{cat_tag} | {DISCLOSURE_TEXT}",
+    ])
+
+    whatsapp_status = "\n".join([
+        f"🔥 {tagline}",
+        f"{title}",
+        "",
+        f"👉 Check Deal on Amazon: {url}",
         f"#ad | {DISCLOSURE_TEXT}",
-    ]
-    return "\n".join(line for line in lines if line)
+    ])
+
+    telegram = "\n".join([
+        f"🔥 <b>{html.escape(tagline)}</b>",
+        f"{html.escape(title)}",
+        "",
+        f"🛒 <b>Order on Amazon:</b> {html.escape(url)}",
+        "",
+        f"#ad #{cat_tag} | {html.escape(DISCLOSURE_TEXT)}",
+    ])
+
+    instagram = "\n".join([
+        f"{tagline}",
+        f"{title}",
+        "",
+        f"{highlight}" if highlight else "",
+        "",
+        "🔗 Tap the link in our Story or Bio to grab it on Amazon!",
+        f"Direct Link: {url}",
+        "",
+        f"#ad #AmazonFinds #AmazonIndia #{cat_tag} #HomeFinds #TrendingDeals",
+        DISCLOSURE_TEXT,
+    ])
+    instagram = re.sub(r"\n{3,}", "\n\n", instagram).strip()
+
+    facebook = "\n".join([
+        f"{tagline}",
+        f"{title} — {highlight}" if highlight else title,
+        "",
+        f"🛒 Grab yours directly on Amazon: {url}",
+        "",
+        f"#ad #{cat_tag} | {DISCLOSURE_TEXT}",
+    ])
+
+    pinterest = {
+        "title": strip_emojis_for_pil(f"{tagline} - {title}")[:100],
+        "description": (
+            f"{tagline} | {title}. {highlight} "
+            f"#ad #AmazonIndia #AmazonFinds #{cat_tag} | {DISCLOSURE_TEXT}"
+        ).strip()[:500],
+        "link": url,
+    }
+
+    return {
+        "universal": universal,
+        "whatsapp_status": whatsapp_status,
+        "telegram": telegram,
+        "instagram": instagram,
+        "facebook": facebook,
+        "pinterest": pinterest,
+    }
+
+
+def _parse_iso(ts: str) -> datetime | None:
+    if not ts:
+        return None
+    try:
+        dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt
+    except Exception:
+        return None
+
+
+def prune_expired_products(products: list[dict]) -> list[dict]:
+    """
+    Ensure active deals expire automatically after CARD_RETENTION_HOURS (default 24h / 1 day).
+    Legacy items without `added_at` receive `now` on first run so their 24h timer starts cleanly.
+    """
+    now = datetime.now(timezone.utc)
+    now_iso = now.isoformat()
+    cutoff = now - timedelta(hours=CARD_RETENTION_HOURS)
+
+    kept = []
+    changed = False
+    for raw in products:
+        if str(raw.get("id", "")).startswith("sample-"):
+            changed = True
+            continue
+        if not raw.get("added_at"):
+            raw["added_at"] = now_iso
+            changed = True
+        added_dt = _parse_iso(raw.get("added_at", ""))
+        if raw.get("keep") or added_dt is None or added_dt >= cutoff:
+            kept.append(raw)
+        else:
+            changed = True
+
+    if not kept and products:
+        # Safety fallback: never wipe storefront completely if no replacement deals exist
+        kept = [p for p in products if not str(p.get("id", "")).startswith("sample-")][-4:]
+
+    if changed and kept:
+        DATA_FILE.write_text(json.dumps(kept, indent=2), encoding="utf-8")
+    return kept
+
+
+def cleanup_expired_cards(active_filenames: set[str]) -> int:
+    """
+    Self-removal mechanism for local & repo images:
+    Deletes any image in docs/cards/ that is no longer active OR has exceeded the 24h TTL.
+    """
+    CARDS_DIR.mkdir(parents=True, exist_ok=True)
+    now = datetime.now(timezone.utc)
+    cutoff = now - timedelta(hours=CARD_RETENTION_HOURS)
+
+    meta: dict[str, str] = {}
+    if CARD_META_FILE.exists():
+        try:
+            meta = json.loads(CARD_META_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            meta = {}
+
+    removed_count = 0
+    for file_path in CARDS_DIR.iterdir():
+        if not file_path.is_file():
+            continue
+        fname = file_path.name
+        if fname not in active_filenames:
+            file_path.unlink(missing_ok=True)
+            meta.pop(fname, None)
+            removed_count += 1
+            continue
+
+        # Also enforce age check on recorded timestamp for stale orphaned entries
+        recorded = _parse_iso(meta.get(fname, ""))
+        if recorded and recorded < cutoff and fname not in active_filenames:
+            file_path.unlink(missing_ok=True)
+            meta.pop(fname, None)
+            removed_count += 1
+
+    now_iso = now.isoformat()
+    updated_meta = {fname: meta.get(fname, now_iso) for fname in sorted(active_filenames)}
+    CARD_META_FILE.write_text(json.dumps(updated_meta, indent=2) + "\n", encoding="utf-8")
+
+    if removed_count:
+        print(f"Auto-cleanup removed {removed_count} expired/stale image(s) from docs/cards/.")
+    return removed_count
 
 
 def generate_html_page(enriched_items: list[dict]) -> None:
@@ -209,13 +431,25 @@ def generate_html_page(enriched_items: list[dict]) -> None:
 
     cache_buster = int(datetime.now(timezone.utc).timestamp())
     cards_html = []
-    for item in enriched_items:
+    for idx, item in enumerate(enriched_items):
         tagline = item.get("tagline") or item["title"]
+        photo_src = f"cards/{html.escape(item['photo_filename'])}?v={cache_buster}" if item["photo_filename"] else f"cards/{html.escape(item['card_filename'])}?v={cache_buster}"
+        card_src = f"cards/{html.escape(item['card_filename'])}?v={cache_buster}"
+        story_src = f"cards/{html.escape(item['story_filename'])}?v={cache_buster}"
+
+        pin_text = f"{item['captions']['pinterest']['title']}\n\n{item['captions']['pinterest']['description']}\n\nLink: {item['url']}"
+        wa_href = "https://wa.me/?text=" + requests.utils.quote(item["captions"]["whatsapp_status"])
+
         cards_html.append(
             f"""
             <article class="card" data-category="{html.escape(item['category'])}" data-search="{html.escape((tagline + ' ' + item['title'] + ' ' + item['highlight']).lower())}">
               <div class="card-img-wrap">
-                <img src="cards/{html.escape(item['card_filename'])}?v={cache_buster}" alt="{html.escape(tagline)}" loading="lazy" />
+                <img id="preview-{idx}" src="{card_src}" alt="{html.escape(tagline)}" loading="lazy" />
+                <div class="view-switch">
+                  <button type="button" class="view-btn active" onclick="switchView({idx}, '{card_src}', this)">1:1 Card</button>
+                  <button type="button" class="view-btn" onclick="switchView({idx}, '{photo_src}', this)">Amazon Photo</button>
+                  <button type="button" class="view-btn" onclick="switchView({idx}, '{story_src}', this)">9:16 Story</button>
+                </div>
               </div>
               <div class="card-body">
                 <div class="meta">
@@ -227,6 +461,22 @@ def generate_html_page(enriched_items: list[dict]) -> None:
                 <a class="cta" href="{html.escape(item['url'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">
                   {html.escape(item['cta'])} &rarr;
                 </a>
+
+                <div class="share-box">
+                  <div class="share-label">Quick Post &amp; Download (Auto-clears in 24h):</div>
+                  <div class="share-actions">
+                    <button type="button" class="mini-btn" onclick="copyText(this)" data-copy="{html.escape(item['captions']['universal'])}">Copy Universal</button>
+                    <a class="mini-btn wa" href="{html.escape(wa_href)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                    <button type="button" class="mini-btn" onclick="copyText(this)" data-copy="{html.escape(item['captions']['instagram'])}">IG / FB</button>
+                    <button type="button" class="mini-btn" onclick="copyText(this)" data-copy="{html.escape(pin_text)}">Pinterest</button>
+                  </div>
+                  <div class="dl-actions">
+                    <a class="dl-link" href="{photo_src}" download="{html.escape(item['id'])}_amazon.jpg">⬇ Amazon Photo</a>
+                    <a class="dl-link" href="{card_src}" download="{html.escape(item['id'])}_1x1.png">⬇ 1:1 Post</a>
+                    <a class="dl-link" href="{story_src}" download="{html.escape(item['id'])}_9x16_story.png">⬇ 9:16 Story/Pin</a>
+                  </div>
+                </div>
+
                 <p class="card-disc">#ad &middot; Amazon link</p>
               </div>
             </article>
@@ -267,9 +517,9 @@ def generate_html_page(enriched_items: list[dict]) -> None:
       color: var(--muted);
     }}
     header {{
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 40px 20px 24px;
+      padding: 36px 20px 24px;
     }}
     h1 {{ margin: 0 0 8px; font-size: 2rem; }}
     .subtitle {{ color: var(--muted); margin: 0 0 20px; }}
@@ -305,11 +555,11 @@ def generate_html_page(enriched_items: list[dict]) -> None:
       min-width: 240px;
     }}
     main {{
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
       padding: 12px 20px 60px;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
       gap: 24px;
     }}
     .card {{
@@ -320,11 +570,40 @@ def generate_html_page(enriched_items: list[dict]) -> None:
       display: flex;
       flex-direction: column;
     }}
+    .card-img-wrap {{
+      position: relative;
+      background: #0b0f19;
+    }}
     .card-img-wrap img {{
       width: 100%;
       aspect-ratio: 1 / 1;
-      object-fit: cover;
+      object-fit: contain;
       display: block;
+      background: #0b0f19;
+    }}
+    .view-switch {{
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      padding: 8px;
+      background: #131c2e;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }}
+    .view-btn {{
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }}
+    .view-btn.active {{
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+      font-weight: 700;
     }}
     .card-body {{
       padding: 18px;
@@ -347,8 +626,8 @@ def generate_html_page(enriched_items: list[dict]) -> None:
       border-radius: 999px;
     }}
     .cat {{ color: var(--muted); }}
-    h2 {{ margin: 0 0 8px; font-size: 1.15rem; }}
-    .card-body p {{ color: #cbd5e1; font-size: 0.95rem; margin: 0 0 16px; flex: 1; }}
+    h2 {{ margin: 0 0 6px; font-size: 1.15rem; }}
+    .card-sub {{ color: #cbd5e1; font-size: 0.9rem; margin: 0 0 14px; flex: 1; }}
     .cta {{
       display: block;
       text-align: center;
@@ -360,10 +639,51 @@ def generate_html_page(enriched_items: list[dict]) -> None:
       border-radius: 10px;
     }}
     .cta:hover {{ background: var(--accent-dark); }}
+    .share-box {{
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }}
+    .share-label {{
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }}
+    .share-actions {{
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }}
+    .mini-btn {{
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 8px;
+      font-size: 0.78rem;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }}
+    .mini-btn:hover {{ border-color: var(--accent); }}
+    .mini-btn.wa {{ color: #4ade80; border-color: #166534; }}
+    .dl-actions {{
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }}
+    .dl-link {{
+      color: var(--accent);
+      font-size: 0.74rem;
+      text-decoration: none;
+    }}
+    .dl-link:hover {{ text-decoration: underline; }}
     .card-disc {{
       font-size: 0.75rem !important;
       color: var(--muted) !important;
-      margin: 8px 0 0 !important;
+      margin: 10px 0 0 !important;
       flex: 0 !important;
       text-align: center;
     }}
@@ -374,6 +694,19 @@ def generate_html_page(enriched_items: list[dict]) -> None:
       color: var(--muted);
       font-size: 0.85rem;
     }}
+    #toast {{
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 999px;
+      display: none;
+      z-index: 99;
+    }}
   </style>
 </head>
 <body>
@@ -382,7 +715,7 @@ def generate_html_page(enriched_items: list[dict]) -> None:
   </div>
   <header>
     <h1>Curated Amazon Finds</h1>
-    <p class="subtitle">Hand-picked gear, deals, and essentials. Updated {updated_str}.</p>
+    <p class="subtitle">Hand-picked daily deals &amp; essentials. Auto-refreshes every 24 hours. Updated {updated_str}.</p>
     <div class="controls">
       <div class="filters">
         <button class="filter-btn active" data-category="all">All</button>
@@ -397,6 +730,7 @@ def generate_html_page(enriched_items: list[dict]) -> None:
   <footer>
     {html.escape(DISCLOSURE_TEXT)} All links go directly to Amazon.
   </footer>
+  <div id="toast">Copied caption!</div>
   <script>
     const buttons = document.querySelectorAll('.filter-btn');
     const searchInput = document.getElementById('search');
@@ -421,6 +755,21 @@ def generate_html_page(enriched_items: list[dict]) -> None:
       }});
     }});
     searchInput.addEventListener('input', filterCards);
+
+    function switchView(idx, src, btn) {{
+      document.getElementById('preview-' + idx).src = src;
+      btn.parentElement.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }}
+
+    function copyText(btn) {{
+      const txt = btn.dataset.copy;
+      navigator.clipboard.writeText(txt).then(() => {{
+        const toast = document.getElementById('toast');
+        toast.style.display = 'block';
+        setTimeout(() => {{ toast.style.display = 'none'; }}, 1800);
+      }});
+    }}
   </script>
 </body>
 </html>
@@ -433,24 +782,39 @@ def post_new_to_telegram(enriched_items: list[dict]) -> None:
         print("Telegram secrets not configured; skipping Telegram auto-post.")
         return
 
-    posted_ids = set()
+    posted_ids: set[str] = set()
     if POSTED_FILE.exists():
-        posted_ids = set(json.loads(POSTED_FILE.read_text(encoding="utf-8")))
+        try:
+            data = json.loads(POSTED_FILE.read_text(encoding="utf-8"))
+            if isinstance(data, list):
+                posted_ids = set(data)
+        except Exception:
+            posted_ids = set()
 
     api_url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendPhoto"
     for item in enriched_items:
         if item["id"] in posted_ids:
             continue
         card_path = CARDS_DIR / item["card_filename"]
+        tg_caption = item["captions"]["telegram"][:1024]
+        reply_markup = json.dumps({
+            "inline_keyboard": [[{"text": f"🛒 {item['cta']}", "url": item["url"]}]]
+        })
+
         with card_path.open("rb") as photo:
             resp = requests.post(
                 api_url,
-                data={"chat_id": TELEGRAM_CHAT_ID, "caption": item["caption"][:1024]},
+                data={
+                    "chat_id": TELEGRAM_CHAT_ID,
+                    "caption": tg_caption,
+                    "parse_mode": "HTML",
+                    "reply_markup": reply_markup,
+                },
                 files={"photo": photo},
                 timeout=30,
             )
         if resp.ok:
-            print(f"Posted '{item['id']}' to Telegram.")
+            print(f"Posted '{item['id']}' to Telegram channel.")
             posted_ids.add(item["id"])
         else:
             print(f"Telegram post failed for '{item['id']}': {resp.text}")
@@ -459,18 +823,36 @@ def post_new_to_telegram(enriched_items: list[dict]) -> None:
 
 
 def main() -> None:
-    products = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+    raw_products = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+    products = prune_expired_products(raw_products)
+
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
     CARDS_DIR.mkdir(parents=True, exist_ok=True)
 
     enriched = []
+    active_filenames: set[str] = set()
+    now = datetime.now(timezone.utc)
+    expires_iso = (now + timedelta(hours=CARD_RETENTION_HOURS)).isoformat()
+
     for raw in products:
         pid = slugify(raw.get("id") or raw.get("asin") or raw.get("title", "item"))
         url = build_affiliate_url(raw)
         card_filename = f"{pid}.png"
-        generate_deal_card(raw, url, CARDS_DIR / card_filename)
-        caption = build_caption(raw, url)
+        story_filename = f"{pid}_story.png"
 
+        prod_img, raw_bytes = fetch_product_image(raw)
+        photo_filename = ""
+        if raw_bytes:
+            photo_filename = f"{pid}_photo.jpg"
+            (CARDS_DIR / photo_filename).write_bytes(raw_bytes)
+            active_filenames.add(photo_filename)
+
+        render_deal_card(raw, prod_img, CARDS_DIR / card_filename, vertical=False)
+        render_deal_card(raw, prod_img, CARDS_DIR / story_filename, vertical=True)
+        active_filenames.add(card_filename)
+        active_filenames.add(story_filename)
+
+        captions = build_multiplatform_captions(raw, url)
         enriched.append(
             {
                 "id": pid,
@@ -482,20 +864,36 @@ def main() -> None:
                 "cta": raw.get("cta", "View on Amazon"),
                 "url": url,
                 "card_filename": card_filename,
-                "caption": caption,
+                "story_filename": story_filename,
+                "photo_filename": photo_filename,
+                "caption": captions["universal"],
+                "captions": captions,
+                "expires_at": expires_iso,
             }
         )
 
+    cleanup_expired_cards(active_filenames)
     generate_html_page(enriched)
-    (DOCS_DIR / "posts.json").write_text(
-        json.dumps(
-            [{"id": x["id"], "url": x["url"], "card": f"cards/{x['card_filename']}", "caption": x["caption"]} for x in enriched],
-            indent=2,
-        ),
-        encoding="utf-8",
-    )
+
+    posts_payload = [
+        {
+            "id": x["id"],
+            "title": x["title"],
+            "tagline": x["tagline"],
+            "url": x["url"],
+            "card": f"cards/{x['card_filename']}",
+            "story_card": f"cards/{x['story_filename']}",
+            "amazon_photo": f"cards/{x['photo_filename']}" if x["photo_filename"] else "",
+            "expires_at": x["expires_at"],
+            "caption": x["caption"],
+            "captions": x["captions"],
+        }
+        for x in enriched
+    ]
+    (DOCS_DIR / "posts.json").write_text(json.dumps(posts_payload, indent=2), encoding="utf-8")
+
     post_new_to_telegram(enriched)
-    print(f"Built {len(enriched)} deal cards, docs/index.html, and docs/posts.json.")
+    print(f"Built {len(enriched)} deal sets (1:1 + 9:16 + Amazon photo), docs/index.html, and docs/posts.json.")
 
 
 if __name__ == "__main__":
