@@ -22,6 +22,7 @@ DISCOVERED_FILE = DATA_DIR / "discovered_deals.json"
 PARTNER_TAG = os.getenv("AMAZON_PARTNER_TAG", "ug0f7-21").strip() or "ug0f7-21"
 MARKETPLACE = os.getenv("AMAZON_MARKETPLACE", "amazon.in").strip() or "amazon.in"
 RETENTION_HOURS = int(os.getenv("CARD_RETENTION_HOURS", "24") or "24")
+MAX_ACTIVE_DEALS = int(os.getenv("MAX_ACTIVE_DEALS", "6") or "6")
 
 # Amazon India Official Standard Commission Rate Tiers
 COMMISSION_TIERS = {
@@ -337,9 +338,9 @@ def save_discovered(deals: list[dict], apply_to_products: bool = False) -> None:
             existing_ids.add(d["id"])
             added += 1
 
-        # Never leave storefront empty if all expired and no new ones added
-        if not fresh_products and products:
-            fresh_products = products[-4:]
+        # Cap active storefront items to MAX_ACTIVE_DEALS (newest kept) so daily cards stay fresh
+        if MAX_ACTIVE_DEALS > 0 and len(fresh_products) > MAX_ACTIVE_DEALS:
+            fresh_products = fresh_products[-MAX_ACTIVE_DEALS:]
 
         PRODUCTS_FILE.write_text(json.dumps(fresh_products, indent=2), encoding="utf-8")
         print(f"Updated data/products.json: {added} added, {len(fresh_products)} active (24h TTL).")

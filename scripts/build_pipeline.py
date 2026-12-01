@@ -1,3 +1,4 @@
+import argparse
 import html
 import io
 import json
@@ -356,19 +357,15 @@ def prune_expired_products(products: list[dict]) -> list[dict]:
         else:
             changed = True
 
-    if not kept and products:
-        # Safety fallback: never wipe storefront completely if no replacement deals exist
-        kept = [p for p in products if not str(p.get("id", "")).startswith("sample-")][-4:]
-
-    if changed and kept:
+    if changed:
         DATA_FILE.write_text(json.dumps(kept, indent=2), encoding="utf-8")
     return kept
 
 
 def cleanup_expired_cards(active_filenames: set[str]) -> int:
     """
-    Self-removal mechanism for local & repo images:
-    Deletes any image in docs/cards/ that is no longer active OR has exceeded the 24h TTL.
+    Strict 1-day (24h) self-removal mechanism for local & repo images:
+    Deletes any image in docs/cards/ that is no longer active OR whose recorded/file age exceeds 24h.
     """
     CARDS_DIR.mkdir(parents=True, exist_ok=True)
     now = datetime.now(timezone.utc)
@@ -382,25 +379,24 @@ def cleanup_expired_cards(active_filenames: set[str]) -> int:
             meta = {}
 
     removed_count = 0
+    kept_files: set[str] = set()
     for file_path in CARDS_DIR.iterdir():
         if not file_path.is_file():
             continue
         fname = file_path.name
-        if fname not in active_filenames:
-            file_path.unlink(missing_ok=True)
-            meta.pop(fname, None)
-            removed_count += 1
-            continue
-
-        # Also enforce age check on recorded timestamp for stale orphaned entries
         recorded = _parse_iso(meta.get(fname, ""))
-        if recorded and recorded < cutoff and fname not in active_filenames:
+        mtime = datetime.fromtimestamp(file_path.stat().st_mtime, tz=timezone.utc)
+        is_expired = (recorded is not None and recorded < cutoff) or (mtime < cutoff)
+
+        if fname not in active_filenames or is_expired:
             file_path.unlink(missing_ok=True)
             meta.pop(fname, None)
             removed_count += 1
+        else:
+            kept_files.add(fname)
 
     now_iso = now.isoformat()
-    updated_meta = {fname: meta.get(fname, now_iso) for fname in sorted(active_filenames)}
+    updated_meta = {fname: meta.get(fname, now_iso) for fname in sorted(kept_files)}
     CARD_META_FILE.write_text(json.dumps(updated_meta, indent=2) + "\n", encoding="utf-8")
 
     if removed_count:
@@ -825,11 +821,24 @@ def post_new_to_telegram(enriched_items: list[dict]) -> None:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Build & publish compliant Amazon affiliate cards and storefront")
+    parser.add_argument("--cleanup-only", action="store_true", help="Only prune >24h deals and expired card images")
+    args = parser.parse_args()
+
     raw_products = json.loads(DATA_FILE.read_text(encoding="utf-8"))
     products = prune_expired_products(raw_products)
 
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
     CARDS_DIR.mkdir(parents=True, exist_ok=True)
+
+    if args.cleanup_only:
+        active_filenames: set[str] = set()
+        for raw in products:
+            pid = slugify(raw.get("id") or raw.get("asin") or raw.get("title", "item"))
+            active_filenames.update({f"{pid}.png", f"{pid}_story.png", f"{pid}_photo.jpg"})
+        removed = cleanup_expired_cards(active_filenames)
+        print(f"Cleanup complete: {len(products)} active deal(s), {removed} expired image(s) removed.")
+        return
 
     enriched = []
     active_filenames: set[str] = set()

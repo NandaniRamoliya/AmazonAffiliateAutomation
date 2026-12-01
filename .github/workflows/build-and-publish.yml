@@ -36,8 +36,11 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           CARD_RETENTION_HOURS: "24"
+          MAX_ACTIVE_DEALS: "6"
         run: |
-          python scripts/discover_deals.py --limit 3 --apply
+          if [ "${{ github.event_name }}" != "push" ]; then
+            python scripts/discover_deals.py --limit 3 --apply
+          fi
           python scripts/build_pipeline.py
 
       - name: Commit generated site, cards, and state
