@@ -1,47 +1,5 @@
 [
   {
-    "id": "pigeon-mini-chopper",
-    "asin": "B01LWYDEQ7",
-    "affiliate_url": "https://www.amazon.in/dp/B01LWYDEQ7?tag=ug0f7-21",
-    "image_url": "",
-    "title": "Pigeon 3-Blade Mini Chopper",
-    "tagline": "Chop Any Veggie in 5 Seconds \u26a1",
-    "category": "Kitchen & Dining",
-    "highlight": "Heavy-duty 3 stainless steel blades with pull-string mechanism.",
-    "badge": "\ud83d\udd25 #1 Bestseller",
-    "discount": "Check Today's Discount",
-    "cta": "Check Discount on Amazon",
-    "added_at": "2026-12-04T04:42:42.124635+00:00"
-  },
-  {
-    "id": "milton-thermosteel-flask",
-    "asin": "B01MQX9WNB",
-    "affiliate_url": "https://www.amazon.in/dp/B01MQX9WNB?tag=ug0f7-21",
-    "image_url": "",
-    "title": "Milton Thermosteel Insulated Flask (750ml)",
-    "tagline": "Keep Drinks Hot or Cold for 24 Hours \ud83d\udd25",
-    "category": "Kitchen & Dining",
-    "highlight": "Vacuum insulated stainless steel flask with leakproof flip lid.",
-    "badge": "\u26a1 Top Brand Deal",
-    "discount": "Check Today's Discount",
-    "cta": "Check Discount on Amazon",
-    "added_at": "2026-12-04T04:42:42.124635+00:00"
-  },
-  {
-    "id": "scotch-brite-spin-mop",
-    "asin": "B07LDKFM2Y",
-    "affiliate_url": "https://www.amazon.in/dp/B07LDKFM2Y?tag=ug0f7-21",
-    "image_url": "",
-    "title": "Scotch-Brite 2-in-1 Twin Bucket Spin Mop",
-    "tagline": "Hands-Free 360 Floor Cleaning Made Effortless \u2728",
-    "category": "Home & Organization",
-    "highlight": "Twin bucket spin wringer with microfiber refill and easy wheels.",
-    "badge": "\u2728 Home Bestseller",
-    "discount": "Check Today's Discount",
-    "cta": "Check Discount on Amazon",
-    "added_at": "2026-12-04T04:42:42.124635+00:00"
-  },
-  {
     "id": "prestige-iris-mixer-grinder",
     "asin": "B0756K5DYZ",
     "affiliate_url": "https://www.amazon.in/dp/B0756K5DYZ?tag=ug0f7-21",
@@ -82,5 +40,47 @@
     "discount": "Check Today's Discount",
     "cta": "Check Discount on Amazon",
     "added_at": "2026-12-04T21:05:57.407608+00:00"
+  },
+  {
+    "id": "pigeon-mini-chopper",
+    "asin": "B01LWYDEQ7",
+    "affiliate_url": "https://www.amazon.in/dp/B01LWYDEQ7?tag=ug0f7-21",
+    "image_url": "",
+    "title": "Pigeon 3-Blade Mini Chopper",
+    "tagline": "Chop Any Veggie in 5 Seconds \u26a1",
+    "category": "Kitchen & Dining",
+    "highlight": "Heavy-duty 3 stainless steel blades with pull-string mechanism.",
+    "badge": "\ud83d\udd25 #1 Bestseller",
+    "discount": "Check Today's Discount",
+    "cta": "Check Discount on Amazon",
+    "added_at": "2026-12-05T12:27:34.349229+00:00"
+  },
+  {
+    "id": "milton-thermosteel-flask",
+    "asin": "B01MQX9WNB",
+    "affiliate_url": "https://www.amazon.in/dp/B01MQX9WNB?tag=ug0f7-21",
+    "image_url": "",
+    "title": "Milton Thermosteel Insulated Flask (750ml)",
+    "tagline": "Keep Drinks Hot or Cold for 24 Hours \ud83d\udd25",
+    "category": "Kitchen & Dining",
+    "highlight": "Vacuum insulated stainless steel flask with leakproof flip lid.",
+    "badge": "\u26a1 Top Brand Deal",
+    "discount": "Check Today's Discount",
+    "cta": "Check Discount on Amazon",
+    "added_at": "2026-12-05T12:27:34.349229+00:00"
+  },
+  {
+    "id": "scotch-brite-spin-mop",
+    "asin": "B07LDKFM2Y",
+    "affiliate_url": "https://www.amazon.in/dp/B07LDKFM2Y?tag=ug0f7-21",
+    "image_url": "",
+    "title": "Scotch-Brite 2-in-1 Twin Bucket Spin Mop",
+    "tagline": "Hands-Free 360 Floor Cleaning Made Effortless \u2728",
+    "category": "Home & Organization",
+    "highlight": "Twin bucket spin wringer with microfiber refill and easy wheels.",
+    "badge": "\u2728 Home Bestseller",
+    "discount": "Check Today's Discount",
+    "cta": "Check Discount on Amazon",
+    "added_at": "2026-12-05T12:27:34.349229+00:00"
   }
 ]
