@@ -1,47 +1,5 @@
 [
   {
-    "id": "prestige-iris-mixer-grinder",
-    "asin": "B0756K5DYZ",
-    "affiliate_url": "https://www.amazon.in/dp/B0756K5DYZ?tag=ug0f7-21",
-    "image_url": "",
-    "title": "Prestige Iris 750W Mixer Grinder (4 Jars)",
-    "tagline": "Heavy-Duty 750W Tough Grinding Made Easy \u2728",
-    "category": "Kitchen & Dining",
-    "highlight": "750 Watt motor with 3 stainless steel jars + transparent juicer jar.",
-    "badge": "\u2728 Top Rated Deal",
-    "discount": "Check Today's Discount",
-    "cta": "Check Discount on Amazon",
-    "added_at": "2026-12-06T12:24:08.269067+00:00"
-  },
-  {
-    "id": "pigeon-amaze-kettle",
-    "asin": "B07WMS7TWB",
-    "affiliate_url": "https://www.amazon.in/dp/B07WMS7TWB?tag=ug0f7-21",
-    "image_url": "",
-    "title": "Pigeon Amaze Plus Electric Kettle (1.5L)",
-    "tagline": "Boil Water, Tea & Noodles in Minutes \u26a1",
-    "category": "Kitchen & Dining",
-    "highlight": "1300W stainless steel electric kettle with auto shut-off safety.",
-    "badge": "\ud83d\udd25 Kitchen Deal",
-    "discount": "Check Today's Discount",
-    "cta": "Check Discount on Amazon",
-    "added_at": "2026-12-06T12:24:08.269067+00:00"
-  },
-  {
-    "id": "instacuppa-milk-frother",
-    "asin": "B0CR1NBCFR",
-    "affiliate_url": "https://www.amazon.in/dp/B0CR1NBCFR?tag=ug0f7-21",
-    "image_url": "https://m.media-amazon.com/images/I/51P-47RtavL.jpg",
-    "title": "InstaCuppa Electric Milk Frother & Mixer",
-    "tagline": "Cafe-Style Velvet Foam in 15 Seconds \u2615",
-    "category": "Kitchen & Dining",
-    "highlight": "Rechargeable high-speed handheld coffee and matcha foamer.",
-    "badge": "\u2615 Trending Deal",
-    "discount": "Check Today's Discount",
-    "cta": "Check Discount on Amazon",
-    "added_at": "2026-12-06T12:24:08.269067+00:00"
-  },
-  {
     "id": "pigeon-mini-chopper",
     "asin": "B01LWYDEQ7",
     "affiliate_url": "https://www.amazon.in/dp/B01LWYDEQ7?tag=ug0f7-21",
@@ -82,5 +40,47 @@
     "discount": "Check Today's Discount",
     "cta": "Check Discount on Amazon",
     "added_at": "2026-12-06T20:50:16.842012+00:00"
+  },
+  {
+    "id": "prestige-iris-mixer-grinder",
+    "asin": "B0756K5DYZ",
+    "affiliate_url": "https://www.amazon.in/dp/B0756K5DYZ?tag=ug0f7-21",
+    "image_url": "",
+    "title": "Prestige Iris 750W Mixer Grinder (4 Jars)",
+    "tagline": "Heavy-Duty 750W Tough Grinding Made Easy \u2728",
+    "category": "Kitchen & Dining",
+    "highlight": "750 Watt motor with 3 stainless steel jars + transparent juicer jar.",
+    "badge": "\u2728 Top Rated Deal",
+    "discount": "Check Today's Discount",
+    "cta": "Check Discount on Amazon",
+    "added_at": "2026-12-07T14:00:01.770938+00:00"
+  },
+  {
+    "id": "pigeon-amaze-kettle",
+    "asin": "B07WMS7TWB",
+    "affiliate_url": "https://www.amazon.in/dp/B07WMS7TWB?tag=ug0f7-21",
+    "image_url": "",
+    "title": "Pigeon Amaze Plus Electric Kettle (1.5L)",
+    "tagline": "Boil Water, Tea & Noodles in Minutes \u26a1",
+    "category": "Kitchen & Dining",
+    "highlight": "1300W stainless steel electric kettle with auto shut-off safety.",
+    "badge": "\ud83d\udd25 Kitchen Deal",
+    "discount": "Check Today's Discount",
+    "cta": "Check Discount on Amazon",
+    "added_at": "2026-12-07T14:00:01.770938+00:00"
+  },
+  {
+    "id": "instacuppa-milk-frother",
+    "asin": "B0CR1NBCFR",
+    "affiliate_url": "https://www.amazon.in/dp/B0CR1NBCFR?tag=ug0f7-21",
+    "image_url": "https://m.media-amazon.com/images/I/51P-47RtavL.jpg",
+    "title": "InstaCuppa Electric Milk Frother & Mixer",
+    "tagline": "Cafe-Style Velvet Foam in 15 Seconds \u2615",
+    "category": "Kitchen & Dining",
+    "highlight": "Rechargeable high-speed handheld coffee and matcha foamer.",
+    "badge": "\u2615 Trending Deal",
+    "discount": "Check Today's Discount",
+    "cta": "Check Discount on Amazon",
+    "added_at": "2026-12-07T14:00:01.770938+00:00"
   }
 ]
